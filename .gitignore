@@ -1,0 +1,9 @@
+node_modules
+web/node_modules
+web/dist
+.env
+.env.local
+web/.env
+web/.env.local
+.DS_Store
+*.log

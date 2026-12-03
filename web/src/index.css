@@ -1,0 +1,235 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="dark"] {
+  --bg: #070c14;
+  --bg-elevated: #0c1422;
+  --surface: rgba(13, 21, 36, 0.72);
+  --surface-solid: #0d1626;
+  --surface-hover: #132036;
+  --border: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --ink: #f1f5f9;
+  --ink-secondary: #94a3b8;
+  --ink-muted: #64748b;
+  --ncwu: #3693f5;
+  --ncwu-solid: #0a66c2;
+  --ncwu-soft: rgba(54, 147, 245, 0.13);
+  --urfu: #f2643b;
+  --urfu-solid: #e4542b;
+  --urfu-soft: rgba(242, 100, 59, 0.14);
+  --emerald: #10b981;
+  --emerald-soft: rgba(16, 185, 129, 0.14);
+  --amber: #f59e0b;
+  --amber-soft: rgba(245, 158, 11, 0.14);
+  --dot-color: rgba(148, 163, 184, 0.15);
+  --spotlight-blue: rgba(54, 147, 245, 0.14);
+  --spotlight-orange: rgba(242, 100, 59, 0.16);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 14px 36px rgba(0, 0, 0, 0.32);
+  --shadow-modal: 0 32px 96px rgba(0, 0, 0, 0.62);
+}
+
+[data-theme="light"] {
+  --bg: #f6f7f9;
+  --bg-elevated: #ffffff;
+  --surface: rgba(255, 255, 255, 0.84);
+  --surface-solid: #ffffff;
+  --surface-hover: #f1f4f8;
+  --border: rgba(15, 23, 42, 0.085);
+  --border-strong: rgba(15, 23, 42, 0.16);
+  --ink: #0b1626;
+  --ink-secondary: #475569;
+  --ink-muted: #64748b;
+  --ncwu: #0756a3;
+  --ncwu-solid: #0756a3;
+  --ncwu-soft: rgba(7, 86, 163, 0.08);
+  --urfu: #e25128;
+  --urfu-solid: #dc4a21;
+  --urfu-soft: rgba(226, 81, 40, 0.09);
+  --emerald: #059669;
+  --emerald-soft: rgba(5, 150, 105, 0.1);
+  --amber: #d97706;
+  --amber-soft: rgba(217, 119, 6, 0.1);
+  --dot-color: rgba(15, 23, 42, 0.1);
+  --spotlight-blue: rgba(7, 86, 163, 0.075);
+  --spotlight-orange: rgba(226, 81, 40, 0.085);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px rgba(15, 23, 42, 0.05);
+  --shadow-modal: 0 28px 80px rgba(15, 23, 42, 0.18);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Inter", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+.font-mono-num {
+  font-family: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle architectural dot grid (React Bits / Minimal.gallery inspired) */
+.bg-dot-matrix {
+  background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Soft ambient aurora glows — restrained NCWU blue & UrFU orange, zero purple */
+.ambient-glow {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.ambient-glow::before {
+  content: "";
+  position: absolute;
+  top: -18%;
+  left: -8%;
+  width: 52vw;
+  height: 52vw;
+  max-width: 720px;
+  max-height: 720px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, var(--spotlight-blue) 0%, transparent 70%);
+  filter: blur(48px);
+}
+
+.ambient-glow::after {
+  content: "";
+  position: absolute;
+  bottom: -24%;
+  right: -10%;
+  width: 48vw;
+  height: 48vw;
+  max-width: 660px;
+  max-height: 660px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, var(--spotlight-orange) 0%, transparent 70%);
+  filter: blur(56px);
+}
+
+/* Tactile Uiverse-inspired primary CTA button sheen */
+.btn-tactile {
+  position: relative;
+  overflow: hidden;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, background-color 180ms ease;
+}
+
+.btn-tactile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.22) 50%, transparent 75%);
+  transform: translateX(-120%);
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn-tactile:hover::after {
+  transform: translateX(120%);
+}
+
+.btn-tactile:hover {
+  transform: translateY(-1px);
+}
+
+.btn-tactile:active {
+  transform: translateY(0) scale(0.985);
+}
+
+/* Spotlight bento card */
+.spotlight-card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: border-color 220ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 260ms ease;
+  pointer-events: none;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    var(--card-spot, var(--spotlight-blue)),
+    transparent 65%
+  );
+}
+
+.spotlight-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+/* Subtle custom scrollbars for drawers and inner panels */
+.custom-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-muted);
+}
+
+/* Flight arc animation */
+@keyframes dashFlow {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+.route-dash {
+  animation: dashFlow 3.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-dash {
+    animation: none;
+  }
+  .btn-tactile::after {
+    display: none;
+  }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
