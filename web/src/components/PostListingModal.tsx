@@ -79,7 +79,7 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
       setInviteInput('');
       setInviteErr('');
     } else {
-      setInviteErr('群口令错误，请在华水/乌大微信群确认口令');
+      setInviteErr('群口令错误，请在微信群确认最新口令');
     }
   };
 
@@ -150,40 +150,41 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-0 backdrop-blur-sm sm:items-center sm:p-4"
           onClick={resetAndClose}
         >
           <motion.div
-            initial={{ opacity: 0, y: 24, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.98 }}
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 14 }}
             transition={{ duration: 0.2 }}
             onClick={(e) => e.stopPropagation()}
-            className="custom-scroll max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl border border-[var(--border-strong)] bg-[var(--surface-solid)] p-5 sm:rounded-3xl sm:p-6"
-            style={{ boxShadow: 'var(--shadow-modal)' }}
+            className="custom-scroll max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-xl border border-[var(--line-strong)] bg-[var(--surface)] p-5 sm:rounded-md sm:p-7"
+            style={{ boxShadow: 'var(--modal-shadow)' }}
           >
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-extrabold text-[var(--ink)]">发布校园闲置 / 求购</h2>
+            <div className="mb-5 flex items-center justify-between border-b border-[var(--line)] pb-4">
+              <h2 className="text-base font-semibold tracking-tight text-[var(--ink)]">
+                发布校园闲置 / 求购
+              </h2>
               <button
                 type="button"
                 onClick={resetAndClose}
                 aria-label="关闭发布窗口"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] text-[var(--ink-secondary)] hover:text-[var(--ink)]"
+                className="text-[var(--ink-muted)] hover:text-[var(--ink)]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            {/* Step 1: Invite Code Gate (One-time per browser) */}
             {!unlocked ? (
-              <form onSubmit={handleUnlock} className="space-y-3 py-4">
-                <div className="flex items-start gap-3 rounded-2xl border border-[var(--border)] bg-[var(--ncwu-soft)] p-4 text-xs leading-6 text-[var(--ink)]">
-                  <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ncwu)]" />
+              <form onSubmit={handleUnlock} className="space-y-4 py-2">
+                <div className="flex items-start gap-3 border-l-2 border-[var(--accent)] pl-3.5 text-xs leading-6 text-[var(--ink-secondary)]">
+                  <Lock className="mt-1 h-4 w-4 shrink-0 text-[var(--accent)]" />
                   <div>
-                    <p className="font-bold">防垃圾广告保护</p>
-                    <p className="text-[var(--ink-secondary)]">
-                      网站浏览已完全取消密码。仅在<strong>发布信息</strong>或<strong>查看卖家联系方式</strong>时需要输入一次华水/乌大微信群口令（默认演示口令：
-                      <strong className="font-mono-num text-[var(--urfu)]">
+                    <p className="font-semibold text-[var(--ink)]">防垃圾广告验证</p>
+                    <p>
+                      仅在发布信息或查看卖家联系方式时需验证一次微信群口令（当前演示口令：
+                      <strong className="font-mono-num text-[var(--accent)]">
                         {EXPECTED_INVITE_CODE}
                       </strong>
                       ）。
@@ -198,30 +199,29 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
                     setInviteErr('');
                   }}
                   placeholder="输入微信群口令"
-                  className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-3.5 text-sm text-[var(--ink)] focus:border-[var(--ncwu)] focus:outline-none"
+                  className="h-10 w-full border border-[var(--line)] bg-[var(--bg)] px-3.5 text-sm text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
                 />
-                {inviteErr && <p className="text-xs text-[var(--urfu)]">{inviteErr}</p>}
+                {inviteErr && <p className="text-xs text-[var(--accent)]">{inviteErr}</p>}
                 <button
                   type="submit"
-                  className="btn-tactile h-11 w-full rounded-xl bg-[var(--ncwu-solid)] text-sm font-bold text-white"
+                  className="btn-gallery h-10 w-full rounded-full text-xs font-medium"
                 >
-                  验证并继续发布
+                  验证并继续
                 </button>
               </form>
             ) : createdResult ? (
-              /* Step 3: Published Success & Manage Code */
               <div className="space-y-4 py-3 text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--emerald-soft)] text-[var(--emerald)]">
-                  <Check className="h-6 w-6" />
+                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-[var(--emerald)] text-[var(--emerald)]">
+                  <Check className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-extrabold text-[var(--ink)]">发布成功！</h3>
+                  <h3 className="text-base font-semibold text-[var(--ink)]">发布成功</h3>
                   <p className="mt-1 text-xs text-[var(--ink-secondary)]">
-                    请记下下方 6 位管理码（本设备已自动记住），后续随时可用它标记“已预订 / 已出”或删除帖子。
+                    请保存下方 6 位管理码（本机已自动记住），后续可用于标“已出”或删帖。
                   </p>
                 </div>
-                <div className="mx-auto flex max-w-xs items-center justify-between rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-3">
-                  <span className="font-mono-num text-xl font-extrabold tracking-widest text-[var(--urfu)]">
+                <div className="mx-auto flex max-w-xs items-center justify-between border border-[var(--line-strong)] bg-[var(--bg)] px-4 py-3">
+                  <span className="font-mono-num text-lg font-semibold tracking-widest text-[var(--accent)]">
                     {createdResult.manageCode}
                   </span>
                   <button
@@ -230,7 +230,7 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
                       navigator.clipboard?.writeText(createdResult.manageCode).catch(() => {});
                       setCodeCopied(true);
                     }}
-                    className="inline-flex items-center gap-1 rounded-lg bg-[var(--ncwu-solid)] px-3 py-1.5 text-xs font-bold text-white"
+                    className="btn-gallery h-8 gap-1 rounded-full px-3 text-xs font-medium"
                   >
                     <Copy className="h-3.5 w-3.5" />
                     {codeCopied ? '已复制' : '复制'}
@@ -239,16 +239,14 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
                 <button
                   type="button"
                   onClick={resetAndClose}
-                  className="h-11 w-full rounded-xl bg-[var(--urfu-solid)] text-sm font-bold text-white"
+                  className="btn-gallery h-10 w-full rounded-full text-xs font-medium"
                 >
-                  去集市看看并生成微信群分享图
+                  查看帖子并生成分享海报
                 </button>
               </div>
             ) : (
-              /* Step 2: Publish Form */
-              <form onSubmit={handleSubmit} className="space-y-3.5">
-                {/* Type Switch */}
-                <div className="grid grid-cols-2 gap-2">
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid grid-cols-2 border border-[var(--line)]">
                   {(
                     [
                       { id: 'sell', label: '我有闲置出售' },
@@ -259,10 +257,10 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
                       key={t.id}
                       type="button"
                       onClick={() => setType(t.id)}
-                      className={`h-10 rounded-xl border text-xs font-bold transition ${
+                      className={`h-9 text-xs font-medium transition ${
                         type === t.id
-                          ? 'border-[var(--urfu)] bg-[var(--urfu-soft)] text-[var(--urfu)]'
-                          : 'border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)]'
+                          ? 'bg-[var(--btn-bg)] text-[var(--btn-ink)]'
+                          : 'bg-[var(--bg)] text-[var(--ink-secondary)]'
                       }`}
                     >
                       {t.label}
@@ -270,11 +268,8 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
                   ))}
                 </div>
 
-                {/* Title */}
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[var(--ink-secondary)]">
-                    物品标题 *
-                  </label>
+                  <label className="mb-1 block text-xs text-[var(--ink-secondary)]">物品标题 *</label>
                   <input
                     type="text"
                     maxLength={80}
@@ -286,21 +281,20 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
                         ? '例：小米 24 寸显示器（带俄标电源线）'
                         : '例：求购一台二手电饭锅或双频路由器'
                     }
-                    className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-3 text-sm text-[var(--ink)] focus:border-[var(--ncwu)] focus:outline-none"
+                    className="h-10 w-full border border-[var(--line)] bg-[var(--bg)] px-3 text-sm text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
                   />
                 </div>
 
-                {/* Price + Currency */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[var(--ink-secondary)]">
-                      {type === 'sell' ? '价格（填 0 表示免费送）' : '期望预算'}
+                    <label className="mb-1 block text-xs text-[var(--ink-secondary)]">
+                      {type === 'sell' ? '价格（0 表示免费送）' : '期望预算'}
                     </label>
                     <div className="flex gap-1.5">
                       <select
                         value={currency}
                         onChange={(e) => setCurrency(e.target.value as ListingCurrency)}
-                        className="h-10 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-2.5 text-xs font-bold text-[var(--ink)]"
+                        className="h-10 border border-[var(--line)] bg-[var(--bg)] px-2.5 text-xs font-medium text-[var(--ink)]"
                       >
                         <option value="RUB">₽ 卢布</option>
                         <option value="CNY">¥ 人民币</option>
@@ -312,19 +306,16 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
                         value={price}
                         onChange={(e) => setPrice(e.target.value)}
                         placeholder="如 3000"
-                        className="font-mono-num h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-3 text-sm text-[var(--ink)] focus:border-[var(--ncwu)] focus:outline-none"
+                        className="font-mono-num h-10 w-full border border-[var(--line)] bg-[var(--bg)] px-3 text-sm text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
                       />
                     </div>
                   </div>
-
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[var(--ink-secondary)]">
-                      分类
-                    </label>
+                    <label className="mb-1 block text-xs text-[var(--ink-secondary)]">分类</label>
                     <select
                       value={category}
                       onChange={(e) => setCategory(e.target.value as MarketCategory)}
-                      className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-3 text-xs font-medium text-[var(--ink)]"
+                      className="h-10 w-full border border-[var(--line)] bg-[var(--bg)] px-3 text-xs text-[var(--ink)]"
                     >
                       {MARKET_CATEGORIES.map((c) => (
                         <option key={c} value={c}>
@@ -335,16 +326,15 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
                   </div>
                 </div>
 
-                {/* Location & Condition */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[var(--ink-secondary)]">
+                    <label className="mb-1 block text-xs text-[var(--ink-secondary)]">
                       面交位置 / 宿舍
                     </label>
                     <select
                       value={location}
                       onChange={(e) => setLocation(e.target.value)}
-                      className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-3 text-xs font-medium text-[var(--ink)]"
+                      className="h-10 w-full border border-[var(--line)] bg-[var(--bg)] px-3 text-xs text-[var(--ink)]"
                     >
                       {URFU_LOCATIONS.map((loc) => (
                         <option key={loc} value={loc}>
@@ -354,27 +344,24 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[var(--ink-secondary)]">
-                      成色说明
-                    </label>
+                    <label className="mb-1 block text-xs text-[var(--ink-secondary)]">成色说明</label>
                     <input
                       type="text"
                       value={condition}
                       onChange={(e) => setCondition(e.target.value)}
                       placeholder="如 9成新 / 全新未拆"
-                      className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-3 text-xs text-[var(--ink)]"
+                      className="h-10 w-full border border-[var(--line)] bg-[var(--bg)] px-3 text-xs text-[var(--ink)]"
                     />
                   </div>
                 </div>
 
-                {/* Tags */}
-                <div className="flex flex-wrap gap-4 text-xs text-[var(--ink-secondary)]">
+                <div className="flex flex-wrap gap-5 text-xs text-[var(--ink-secondary)]">
                   <label className="inline-flex cursor-pointer items-center gap-1.5">
                     <input
                       type="checkbox"
                       checked={negotiable}
                       onChange={(e) => setNegotiable(e.target.checked)}
-                      className="accent-[var(--ncwu)]"
+                      className="accent-[var(--ink)]"
                     />
                     可小刀 / 议价
                   </label>
@@ -384,49 +371,45 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
                         type="checkbox"
                         checked={graduationRush}
                         onChange={(e) => setGraduationRush(e.target.checked)}
-                        className="accent-[var(--urfu)]"
+                        className="accent-[var(--accent)]"
                       />
-                      毕业急出 / 优先处理
+                      毕业急出
                     </label>
                   )}
                 </div>
 
-                {/* Description */}
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[var(--ink-secondary)]">
-                    详细描述
-                  </label>
+                  <label className="mb-1 block text-xs text-[var(--ink-secondary)]">详细描述</label>
                   <textarea
                     rows={3}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    placeholder="写明型号、配件、使用时长、方便面交的时间等..."
-                    className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-3 text-xs leading-relaxed text-[var(--ink)] focus:border-[var(--ncwu)] focus:outline-none"
+                    placeholder="型号、配件、使用时长、方便面交的时间..."
+                    className="w-full border border-[var(--line)] bg-[var(--bg)] p-3 text-xs leading-relaxed text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
                   />
                 </div>
 
-                {/* Photo Upload (Auto-compressed WebP) */}
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-[var(--ink-secondary)]">
-                    实拍图（最多 3 张，浏览器自动压缩省流量）
+                  <label className="mb-1.5 block text-xs text-[var(--ink-secondary)]">
+                    实拍图（最多 3 张，自动压缩）
                   </label>
                   <div className="flex flex-wrap gap-2.5">
                     {photos.map((p, idx) => (
-                      <div key={idx} className="relative h-20 w-20 overflow-hidden rounded-xl border border-[var(--border)]">
+                      <div key={idx} className="relative h-20 w-20 overflow-hidden border border-[var(--line)]">
                         <img src={p.preview} alt="预览" className="h-full w-full object-cover" />
                         <button
                           type="button"
                           onClick={() => setPhotos((prev) => prev.filter((_, i) => i !== idx))}
                           aria-label="删除照片"
-                          className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/75 text-white"
+                          className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center bg-black/75 text-white"
                         >
                           <Trash2 className="h-3 w-3" />
                         </button>
                       </div>
                     ))}
                     {photos.length < 3 && (
-                      <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[10px] font-medium text-[var(--ink-muted)] hover:border-[var(--ncwu)] hover:text-[var(--ncwu)]">
-                        <ImagePlus className="h-5 w-5" />
+                      <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 border border-dashed border-[var(--line-strong)] bg-[var(--bg)] text-[10px] text-[var(--ink-muted)] hover:border-[var(--ink)] hover:text-[var(--ink)]">
+                        <ImagePlus className="h-4 w-4" />
                         <span>传图</span>
                         <input
                           type="file"
@@ -440,10 +423,9 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
                   </div>
                 </div>
 
-                {/* Contact Info */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[var(--ink-secondary)]">
+                    <label className="mb-1 block text-xs text-[var(--ink-secondary)]">
                       联系方式 *
                     </label>
                     <div className="flex gap-1.5">
@@ -452,7 +434,7 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
                         onChange={(e) =>
                           setContactType(e.target.value as 'wechat' | 'telegram' | 'phone')
                         }
-                        className="h-10 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-2 text-xs font-medium text-[var(--ink)]"
+                        className="h-10 border border-[var(--line)] bg-[var(--bg)] px-2 text-xs text-[var(--ink)]"
                       >
                         <option value="wechat">微信</option>
                         <option value="telegram">Telegram</option>
@@ -464,36 +446,36 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
                         value={contactValue}
                         onChange={(e) => setContactValue(e.target.value)}
                         placeholder="微信号或 @username"
-                        className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-3 text-xs text-[var(--ink)] focus:border-[var(--ncwu)] focus:outline-none"
+                        className="h-10 w-full border border-[var(--line)] bg-[var(--bg)] px-3 text-xs text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[var(--ink-secondary)]">
+                    <label className="mb-1 block text-xs text-[var(--ink-secondary)]">
                       称呼（选填）
                     </label>
                     <input
                       type="text"
                       value={sellerName}
                       onChange={(e) => setSellerName(e.target.value)}
-                      placeholder="例：24级张同学"
-                      className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-3 text-xs text-[var(--ink)]"
+                      placeholder="例：乌大同学"
+                      className="h-10 w-full border border-[var(--line)] bg-[var(--bg)] px-3 text-xs text-[var(--ink)]"
                     />
                   </div>
                 </div>
 
-                {formError && <p className="text-xs font-semibold text-[var(--urfu)]">{formError}</p>}
+                {formError && <p className="text-xs text-[var(--accent)]">{formError}</p>}
 
                 <p className="text-[11px] text-[var(--ink-muted)]">
-                  发布即表示遵守校内二手规范：严禁发布私下换汇、违禁物品及虚假信息。
+                  严禁发布私下换汇、违禁物品及虚假信息。
                 </p>
 
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="btn-tactile h-11 w-full rounded-xl bg-[var(--urfu-solid)] text-sm font-bold text-white disabled:opacity-60"
+                  className="btn-gallery h-10 w-full rounded-full text-xs font-medium disabled:opacity-60"
                 >
-                  {submitting ? '正在压缩并发布...' : '立即发布到校园集市'}
+                  {submitting ? '正在压缩并发布...' : '立即发布'}
                 </button>
               </form>
             )}

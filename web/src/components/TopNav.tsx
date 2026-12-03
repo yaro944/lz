@@ -23,11 +23,11 @@ interface TopNavProps {
   activeMarketCount: number;
 }
 
-const NAV_ITEMS: { id: ActiveRoute; label: string; shortLabel: string; icon: React.ReactNode }[] = [
-  { id: 'home', label: '首页总览', shortLabel: '首页', icon: <Compass className="h-4 w-4" /> },
-  { id: 'guide', label: '留学指南', shortLabel: '指南', icon: <BookOpen className="h-4 w-4" /> },
-  { id: 'market', label: '二手集市', shortLabel: '二手', icon: <ShoppingBag className="h-4 w-4" /> },
-  { id: 'safety', label: '领保急救', shortLabel: '领保', icon: <ShieldAlert className="h-4 w-4" /> },
+const NAV_ITEMS: { id: ActiveRoute; label: string; icon: React.ReactNode }[] = [
+  { id: 'home', label: '概览', icon: <Compass className="h-4 w-4" /> },
+  { id: 'guide', label: '留学指南', icon: <BookOpen className="h-4 w-4" /> },
+  { id: 'market', label: '二手集市', icon: <ShoppingBag className="h-4 w-4" /> },
+  { id: 'safety', label: '领保', icon: <ShieldAlert className="h-4 w-4" /> },
 ];
 
 export const TopNav: React.FC<TopNavProps> = ({
@@ -41,33 +41,22 @@ export const TopNav: React.FC<TopNavProps> = ({
 }) => {
   return (
     <>
-      <header className="sticky top-0 z-40 h-14 shrink-0 border-b border-[var(--border)] bg-[var(--surface)] backdrop-blur-xl">
-        <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4 lg:px-8">
-          {/* Brand */}
+      <header className="sticky top-0 z-40 h-14 shrink-0 border-b border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl">
+        <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-3 px-4 lg:px-10">
+          {/* Minimal Typographic Wordmark */}
           <button
             type="button"
             onClick={() => onNavigate('home')}
-            className="group flex items-center gap-2.5 rounded-lg py-1 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ncwu)]"
+            className="group flex shrink-0 items-center gap-2.5 text-left focus:outline-none"
           >
-            <span className="flex h-7 w-7 overflow-hidden rounded-lg border border-[var(--border-strong)] shadow-sm">
-              <span className="h-full w-1/2 bg-[var(--ncwu-solid)]" />
-              <span className="h-full w-1/2 bg-[var(--urfu-solid)]" />
-            </span>
-            <span className="flex flex-col leading-none">
-              <span className="whitespace-nowrap text-sm font-extrabold tracking-tight text-[var(--ink)]">
-                NCWU × UrFU
-              </span>
-              <span className="mt-0.5 hidden text-[10px] font-medium tracking-wide text-[var(--ink-muted)] sm:inline">
-                叶卡留学门户 · 无需口令直达
-              </span>
+            <span className="h-2 w-2 rounded-full bg-[var(--accent)] transition-transform duration-300 group-hover:scale-125" />
+            <span className="whitespace-nowrap text-[14px] font-semibold tracking-[-0.02em] text-[var(--ink)]">
+              NCWU <span className="font-normal text-[var(--ink-muted)]">/</span> UrFU
             </span>
           </button>
 
-          {/* Center Floating Pill Nav (Desktop / Tablet) */}
-          <nav
-            aria-label="主导航"
-            className="hidden items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]/80 p-1 md:flex"
-          >
+          {/* Center Architectural Text Navigation with Sliding Hairline */}
+          <nav aria-label="主导航" className="hidden h-full items-center gap-7 md:flex">
             {NAV_ITEMS.map((item) => {
               const isActive = activeRoute === item.id;
               return (
@@ -75,67 +64,63 @@ export const TopNav: React.FC<TopNavProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => onNavigate(item.id)}
-                  className={`relative flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`relative flex h-full items-center gap-1.5 text-[13px] font-medium transition-colors ${
                     isActive
                       ? 'text-[var(--ink)]'
-                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
+                      : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
                   }`}
                 >
+                  <span>{item.label}</span>
+                  {item.id === 'market' && activeMarketCount > 0 && (
+                    <span className="font-mono-num text-[11px] text-[var(--accent)]">
+                      {activeMarketCount}
+                    </span>
+                  )}
                   {isActive && (
                     <motion.span
-                      layoutId="top-nav-pill"
-                      transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                      className="absolute inset-0 rounded-full border border-[var(--border-strong)] bg-[var(--surface-hover)] shadow-sm"
+                      layoutId="nav-active-line"
+                      transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+                      className="absolute right-0 bottom-0 left-0 h-[1.5px] bg-[var(--ink)]"
                     />
                   )}
-                  <span className="relative z-10 flex items-center gap-1.5">
-                    {item.icon}
-                    {item.label}
-                    {item.id === 'market' && activeMarketCount > 0 && (
-                      <span className="font-mono-num rounded-full bg-[var(--urfu-soft)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--urfu)]">
-                        {activeMarketCount}
-                      </span>
-                    )}
-                  </span>
                 </button>
               );
             })}
           </nav>
 
-          {/* Right Action Controls */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            {/* Global Search Trigger */}
+          {/* Right Quiet Utility Controls */}
+          <div className="flex items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={onOpenSearch}
-              aria-label="搜索指南或二手商品"
-              className="flex h-9 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-3 text-xs font-medium text-[var(--ink-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
+              aria-label="全局搜索"
+              className="flex h-8 items-center gap-1.5 px-2 text-xs font-medium text-[var(--ink-secondary)] transition hover:text-[var(--ink)]"
             >
               <Search className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">搜索指南 / 闲置</span>
-              <kbd className="font-mono-num hidden rounded border border-[var(--border)] bg-[var(--surface-hover)] px-1.5 py-0.5 text-[10px] text-[var(--ink-muted)] lg:inline">
+              <span className="hidden sm:inline">搜索</span>
+              <kbd className="font-mono-num hidden border border-[var(--line)] px-1 py-0.5 text-[10px] text-[var(--ink-muted)] lg:inline">
                 ⌘K
               </kbd>
             </button>
 
-            {/* Theme Toggle (Uiverse-inspired tactile circular button) */}
+            <span className="hidden h-3.5 w-[1px] bg-[var(--line)] sm:block" />
+
             <button
               type="button"
               onClick={onToggleTheme}
-              aria-label={theme === 'dark' ? '切换到浅色极简模式' : '切换到深色乌拉尔模式'}
-              title={theme === 'dark' ? '切换浅色模式' : '切换深色模式'}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--ink)] active:scale-95"
+              aria-label={theme === 'light' ? '切换到深色模式' : '切换到浅色模式'}
+              title={theme === 'light' ? '深色模式' : '浅色模式'}
+              className="flex h-8 w-8 items-center justify-center text-[var(--ink-secondary)] transition hover:text-[var(--ink)]"
             >
-              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
             </button>
 
-            {/* Quick Post Item CTA */}
             <button
               type="button"
               onClick={onOpenPostModal}
-              className="btn-tactile flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--urfu-solid)] px-3 text-xs font-bold text-white shadow-sm sm:px-3.5"
+              className="btn-gallery h-8 shrink-0 gap-1 rounded-full px-3.5 text-xs font-medium whitespace-nowrap"
             >
-              <Plus className="h-3.5 w-3.5 shrink-0 stroke-[2.5]" />
+              <Plus className="h-3.5 w-3.5" />
               <span>
                 发布<span className="hidden min-[380px]:inline">闲置</span>
               </span>
@@ -144,11 +129,11 @@ export const TopNav: React.FC<TopNavProps> = ({
         </div>
       </header>
 
-      {/* Mobile Floating Bottom TabBar (Thumb-friendly, zero overlap with content) */}
+      {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="移动端底部导航"
-        className="fixed inset-x-3 bottom-3 z-40 flex items-center justify-around rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-solid)]/92 p-1.5 shadow-2xl backdrop-blur-xl md:hidden"
-        style={{ paddingBottom: 'max(0.375rem, env(safe-area-inset-bottom))' }}
+        className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-[var(--line)] bg-[var(--surface-glass)] px-2 backdrop-blur-xl md:hidden"
+        style={{ paddingBottom: 'max(0.45rem, env(safe-area-inset-bottom))', paddingTop: '0.4rem' }}
       >
         {NAV_ITEMS.map((item) => {
           const isActive = activeRoute === item.id;
@@ -157,26 +142,20 @@ export const TopNav: React.FC<TopNavProps> = ({
               key={item.id}
               type="button"
               onClick={() => onNavigate(item.id)}
-              className={`relative flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1 text-[11px] font-semibold transition-colors ${
+              className={`relative flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
                 isActive ? 'text-[var(--ink)]' : 'text-[var(--ink-muted)]'
               }`}
             >
-              {isActive && (
-                <motion.span
-                  layoutId="mobile-tab-pill"
-                  transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                  className="absolute inset-0 rounded-xl bg-[var(--surface-hover)]"
-                />
-              )}
-              <span className="relative z-10 flex items-center gap-1">
+              <span className="relative flex items-center">
                 {item.icon}
                 {item.id === 'market' && activeMarketCount > 0 && (
-                  <span className="font-mono-num -mr-1 rounded-full bg-[var(--urfu)] px-1 text-[9px] font-bold text-white">
-                    {activeMarketCount}
-                  </span>
+                  <span className="absolute -top-1 -right-2 h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
                 )}
               </span>
-              <span className="relative z-10">{item.shortLabel}</span>
+              <span>{item.label}</span>
+              {isActive && (
+                <span className="absolute top-0 h-[1.5px] w-7 bg-[var(--ink)]" />
+              )}
             </button>
           );
         })}

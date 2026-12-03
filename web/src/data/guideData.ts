@@ -6,80 +6,22 @@ export type GuideCategoryId =
   | 'academic'
   | 'safety';
 
-export interface GuideModuleMeta {
-  id: GuideCategoryId;
-  index: string;
-  title: string;
-  subtitle: string;
-  summary: string;
-  tags: string[];
-  accent: 'blue' | 'orange';
-}
-
 export const SITE_META = {
-  brandShort: 'NCWU × UrFU',
+  brandShort: 'NCWU / UrFU',
   brandFull: '华北水利水电大学赴乌拉尔联邦大学留学指南',
-  tagline: '把走过的路，留给后来出发的人',
-  heroDescription:
-    '整合华水赴乌拉尔联邦大学（叶卡捷琳堡）行前准备、抵俄手续、学历认证、科研升学与校园二手闲置，一屏直达全部常用入口。',
+  tagline: '把走过的路，留给后来出发的人。',
+  heroDescription: '华北水利水电大学赴乌拉尔联邦大学实用指南与校内闲置互助平台。',
   freshnessNotice:
-    '部分办理流程、费用和材料具有时效性，可能随政策更新。同学们如有疑问，请在我们的微信群中确认最新要求。',
+    '部分办理流程、费用和材料具有时效性，可能随政策更新。同学们如有疑问，请在微信群中确认最新要求。',
   disclaimerLines: [
-    '本网页由李智制作与维护 · 仅供华水学弟学妹赴俄学习和生活参考',
-    '部分信息具有时效性，请以最新通知为准 · 未经许可请勿商用',
-    '校园二手信息仅供校内同学展示与线下面交撮合，严禁私下换汇及违禁物品，平台不对交易承担担保责任',
+    '本站点仅供赴乌拉尔联邦大学（叶卡捷琳堡）留学与生活参考，未经许可请勿商用。',
+    '部分政策、费用与窗口位置具时效性，办理前请结合学校外办及微信群最新通知核实。',
+    '校园二手集市仅作校内信息展示与线下面交撮合，不提供在线支付担保，严禁私下换汇及违禁物品。',
+    '乌拉尔联邦大学主楼摄影：Vyacheslav Bukharov（Wikimedia Commons, CC BY-SA 4.0）。',
   ],
   repoUrl: 'https://github.com/yaro944/lz',
   siteUrl: 'https://yaro944.github.io/lz/',
 };
-
-export const GUIDE_MODULES: GuideModuleMeta[] = [
-  {
-    id: 'predeparture',
-    index: '01',
-    title: '行前培训',
-    subtitle: '驻俄使馆 2026.09.01 全文',
-    summary: '签证护照、入境通关、落地签、体检指纹、财物与换汇安全提醒',
-    tags: ['行前准备', '入境清单', '安全与法律'],
-    accent: 'orange',
-  },
-  {
-    id: 'apps',
-    index: '02',
-    title: '俄区必备 App',
-    subtitle: '11 款常用工具 · 陈俊杰整理',
-    summary: 'Telegram、2ГИС、Yandex Go、Ozon、Wildberries、Авито、Госуслуги 等',
-    tags: ['通讯地图', '网购打车', '政务翻译'],
-    accent: 'blue',
-  },
-  {
-    id: 'procedures',
-    index: '03',
-    title: '来叶卡办理手续',
-    subtitle: '指纹卡 · 延签 · 校医院与艾检',
-    summary: '移民局 Сулимова 46 实操流程、延签材料实拍清单、109 胸透与艾检路线',
-    tags: ['指纹卡', '延签材料', '体检路线'],
-    accent: 'blue',
-  },
-  {
-    id: 'resources',
-    index: '04',
-    title: '实用资料与认证',
-    subtitle: '档案 · 学历认证 PDF · 软著专利',
-    summary: '毕业档案存放建议、《专业认证.pdf》、УрФУ ТехСтарт 软著专利与学长博客',
-    tags: ['档案存放', '专业认证', '软著专利'],
-    accent: 'orange',
-  },
-  {
-    id: 'academic',
-    index: '05',
-    title: '升学与科研',
-    subtitle: 'CSC · 申博 · 博联 · 13 节网课',
-    summary: 'CSC 研修计划写法、申博 9 步准备、13 节科研入门回放、投稿模板与 VAK 期刊列表',
-    tags: ['CSC 研修', '13 节网课', 'VAK 期刊'],
-    accent: 'blue',
-  },
-];
 
 export interface PredepartureChapter {
   id: string;
@@ -188,9 +130,7 @@ export interface EssentialAppItem {
 }
 
 export const ESSENTIAL_APPS_META = {
-  author: '陈俊杰',
-  date: '2026年9月19日',
-  intro: '刚来俄罗斯不知道该装什么 App？下面这些基本覆盖了俄罗斯留学生的日常生活。',
+  intro: '刚来俄罗斯不知道该装什么 App？下面这些基本覆盖了留学生的日常生活。',
   warning:
     '俄罗斯部分 App 的下载方式、App Store 上架情况和功能可能会因地区、手机系统以及时间发生变化。如果应用商店搜不到，不要随便从陌生网站下载 APK，优先使用官方应用商店或软件官网。',
 };
@@ -246,7 +186,7 @@ export const ESSENTIAL_APPS: EssentialAppItem[] = [
     purpose: '俄罗斯地图和路线规划。',
     download: 'App Store / Google Play',
     usage: '搜索目的地 → 点击“路线” → 选择交通方式。',
-    tips: '如果你经常在俄罗斯出行，建议和 2ГИС 一起搭配使用。',
+    tips: '如果经常在俄罗斯出行，建议和 2ГИС 一起搭配使用。',
   },
   {
     id: 'ozon',
@@ -318,10 +258,8 @@ export const ESSENTIAL_APPS: EssentialAppItem[] = [
 export const PROCEDURES_DATA = {
   fingerprint: {
     id: 'proc-fingerprint',
-    badge: 'A',
+    badge: '01',
     title: '指纹卡',
-    author: '肖硕亭学长',
-    date: '2023年9月13日',
     addressTitle: '移民局地址',
     address: 'Сулимова 46（入口在楼的后方）',
     paragraphs: [
@@ -331,14 +269,12 @@ export const PROCEDURES_DATA = {
     ],
     noticeTitle: '警署办理的另一种选择',
     notice:
-      '如果你去警署，不需要支付3000卢布，手续简单，但是需要花费更多时间，因为排队的人很多。你需要自己理解指纹怎么录，先录哪个手指，后录哪个手指。',
+      '如果去警署，不需要支付3000卢布，手续简单，但需要花费更多时间，因为排队人数较多，需要自行了解各手指录入顺序。',
   },
   visa: {
     id: 'proc-visa',
-    badge: 'B',
+    badge: '02',
     title: '延签',
-    author: '陈熙学长',
-    date: '2023年9月28日',
     originals: [
       '护照',
       '移民小票',
@@ -366,20 +302,17 @@ export const PROCEDURES_DATA = {
       '体检报告绿色那页要签字，签字用蓝色的笔。',
     ],
     photo: 'images/visa-checklist.jpg',
-    photoCaption: '延签材料清单参考图。具体材料、费用和办理要求请以最新通知为准。',
   },
   medical: {
     id: 'proc-medical',
-    badge: 'C',
+    badge: '03',
     title: '体检',
-    author: '王腾鹏',
-    date: '2026年7月11日',
-    intro: '医院体检分为两个部分，一个是校医院体检，一个是艾检。',
+    intro: '医院体检分为两个部分：校医院体检与艾检。',
     campusHospital: {
       title: '校医院体检',
       items: [
         '携带文件：护照原件',
-        '校医院体检地址：Свердловская область, Екатеринбург, Комсомольская улица, 59Б',
+        '地址：Свердловская область, Екатеринбург, Комсомольская улица, 59Б',
         '工作时间：8点到13点，周六周日休息',
       ],
       processTitle: '校医院体检流程',
@@ -390,7 +323,7 @@ export const PROCEDURES_DATA = {
       title: '艾检',
       items: [
         '携带文件：护照原件，小白条原件，落地签原件，护照公证翻译件，护照首页、签证页、小白条、落地签复印件各一份。',
-        '艾检地址：Свердловская область, Екатеринбург, улица Сыромолотова, 19, 620092',
+        '地址：Свердловская область, Екатеринбург, улица Сыромолотова, 19, 620092',
         '工作时间：8点到12点，周六周日休息（尽可能早点去，排队的人较多）',
       ],
       processTitle: '艾检流程',
@@ -403,22 +336,17 @@ export const PROCEDURES_DATA = {
 export const RESOURCES_DATA = {
   archive: {
     id: 'res-archive',
-    badge: 'A',
+    badge: '01',
     title: '毕业后的档案存放',
-    author: '肖硕亭学长',
-    date: '2026年6月30日',
     paragraphs: [
-      '同学们国内毕业之后如果出国急需深造，档案能放在华水就放在华水，如果辅导员要求转出的话，尽量转到留学教育服务中心，提前和留教服联系准备接受档案。',
-      '如果转到当地人社局但本人在外国读书的话，档案类型比较尴尬。',
+      '国内毕业之后如果出国深造，档案能放在华水就放在华水，如果辅导员要求转出，尽量转到留学教育服务中心，提前和留教服联系准备接收档案。',
+      '如果转到当地人社局但本人在外国读书，档案类型会比较尴尬。',
     ],
   },
   degreeAuth: {
     id: 'res-degree',
-    badge: 'B',
+    badge: '02',
     title: '国外学历与专业认证',
-    author: '苗纯洋学长',
-    date: '2025年7月13日',
-    summaryTitle: '初步认证与专业名称复核',
     summary: '资料梳理了中国留学网初步认证、专业复核申请，以及国内外培养方案对比等实际操作。',
     bullets: [
       '先在中国留学网（留学政务服务平台）提交初步认证。',
@@ -427,29 +355,25 @@ export const RESOURCES_DATA = {
     ],
     pdfPath: '专业认证.pdf',
     pdfDownloadName: '专业认证.pdf',
-    pagesLabel: '3 PAGES · PDF',
   },
   blog: {
     id: 'res-blog',
-    badge: 'C',
-    title: '肖硕亭学长的个人博客',
-    subtitle: '海外访问与备用入口',
+    badge: '03',
+    title: '留学与技术博客',
     links: [
-      { label: '海外访问', host: 'insomniacrafting.com', url: 'https://insomniacrafting.com/' },
+      { label: '海外主入口', host: 'insomniacrafting.com', url: 'https://insomniacrafting.com/' },
       {
         label: '备用访问入口',
-        host: '访问不了时使用 insomnia.pages.dev',
+        host: 'insomnia.pages.dev',
         url: 'https://insomnia.pages.dev/',
       },
     ],
   },
   patent: {
     id: 'res-patent',
-    badge: 'D',
+    badge: '04',
     title: '软件著作权或专利提交注意事项',
-    author: '肖硕亭学长',
-    date: '2026年9月3日',
-    reminder: '同学们，自己申请软著或者专利申请可以通过学校提交。',
+    reminder: '自行申请软著或者专利可以通过乌拉尔联邦大学统一渠道提交。',
     zhParagraphs: [
       '亲爱的同志们，晚上好！重要信息！',
       '大家都知道，从今年起，乌拉尔联邦大学（УрФУ）已停止受理自主提出的专利申请或计算机程序登记申请。不过，现在又有机会通过学校向俄罗斯联邦工业产权研究所（ФИПС）提交申请，且由乌拉尔联邦大学支付规费，也就是可以像以前一样提交申请。',
@@ -463,7 +387,7 @@ export const RESOURCES_DATA = {
     ],
     formUrl: 'https://forms.yandex.ru/u/6a7c244949af471f506ba8bb/',
     deadlineNote:
-      '附件《Программа ТехСтарт》共 3 页。PDF 最后一页所列报名截止日期为 2026年9月11日；附件列有线上及混合授课安排，具体形式请向组织方确认。',
+      '附件《Программа ТехСтарт》共 3 页，具体授课形式与截止时间请向组织方确认。',
     pdfPath: 'docs/techstart-program.pdf',
     pdfDownloadName: 'Программа ТехСтарт.pdf',
   },
@@ -474,83 +398,54 @@ export const ACADEMIC_DATA = {
     id: 'acad-csc',
     index: '01',
     title: 'CSC 研修计划怎么写',
-    author: '肖硕亭学长',
-    date: '2026年3月31日',
     highlight:
-      '同学们申请 CSC 写研修计划的时候记住围绕“国家需要 → 领域存在问题 → 国内国外合作 → 回国计划”来书写。',
+      '申请 CSC 写研修计划时围绕“国家需要 → 领域存在问题 → 国内国外合作 → 回国计划”展开。',
     paragraphs: [
-      '另外一定不要写得太空泛太笼统，比如“取得显著进展”“取得了丰富成果”“已形成较好基础”都是空泛的词，直接拿自己的数据说话，比如发表了 x 篇 JCR 索引的期刊文章。每段聚焦一个要点，用事实和数据支撑，而不是空泛的形容词。',
-      '另外要明白 CSC 选拔学生留学一是为了选优，二是为了先进发展战略，可以试着引用相关国家政策文件（比如中国自然灾害防治重大工程、“十五五”规划中地质灾害防治相关内容），说明自己的研究符合国家战略意义。',
-      '另外出国学习目的、预期目标、计划及实施方法要写得具体，大家都只说“发表高水平学术论文”，什么是高水平？JCR 索引的是高水平，“预期目标”要用量化指标列出。',
+      '一定不要写得太空泛太笼统，比如“取得显著进展”“取得了丰富成果”“已形成较好基础”都是空泛的词，直接拿自己的数据说话，比如发表了 x 篇 JCR 索引的期刊文章。每段聚焦一个要点，用事实和数据支撑，而不是空泛的形容词。',
+      '要明白 CSC 选拔学生留学一是为了选优，二是为了先进发展战略，可以试着引用相关国家政策文件（比如中国自然灾害防治重大工程、“十五五”规划中地质灾害防治相关内容），说明自己的研究符合国家战略意义。',
+      '出国学习目的、预期目标、计划及实施方法要写得具体，大家都只说“发表高水平学术论文”，什么是高水平？JCR 索引的是高水平，“预期目标”要用量化指标列出。',
     ],
   },
   phd: {
     id: 'acad-phd',
     index: '02',
     title: '申请博士相关经验',
-    author: '肖硕亭学长',
-    date: '2023年11月6日',
     introParagraphs: [
-      '研二的学弟学妹们，见字如面，希望你们在俄罗斯一切安好。在硕士阶段，保持卓越的学术成绩，高分数和出色的研究成果将增加你被博士项目录取的机会。但是，我们不能打没有准备的仗，需要很多前置的准备才能顺利继续攻读博士学位。',
-      '不论选择在海外还是国内继续学习，应该留意一下如下内容：',
+      '在硕士阶段保持卓越的学术成绩与研究成果会显著提升申博录取机会，同时需要提前完成以下前置准备：',
     ],
     steps: [
       {
         title: '寻找潜在导师',
         detail:
-          '了解你感兴趣的领域，寻找潜在的博士导师。与导师建立联系并了解他们的研究方向。另外搞明白导师手里的名额有几个，不论国内还是国外，询问组里是否还有名额。',
+          '了解你感兴趣的领域，寻找潜在的博士导师。与导师建立联系并了解他们的研究方向，同时确认导师手里是否还有招生名额。',
       },
-      { title: '丰富简历', detail: '通过研究项目，发表论文或参加学术会议等等增强自己的简历。' },
-      { title: '推荐信', detail: '与导师和教授建立密切联系，以便他们可以为你写强有力的推荐信。推荐信对博士申请至关重要。' },
-      { title: 'GRE/TOEFL/IELTS', detail: '如果你的目标国家要求，准备并考取必要的标准化考试，如 GRE、TOEFL 或 IELTS。' },
-      { title: '奖学金和资金', detail: '探索各种奖学金和资助选项。博士项目通常需要更多的资金支持，因此提前规划财务。' },
-      { title: '目标学校', detail: '确定你想申请的博士项目和学校，然后了解他们的入学要求和申请截止日期。' },
-      { title: '个人陈述', detail: '开始起草个人陈述，突出你的研究兴趣、成就和为什么你适合攻读博士学位，提前做 Word 和 PPT。' },
-      { title: '申请材料', detail: '准备好所有必需的申请材料，包括个人陈述、推荐信、学术成绩单等。' },
-      { title: '时间管理', detail: '制定详细的时间表，以确保你及时提交申请并应对可能的面试。' },
+      { title: '丰富简历', detail: '通过研究项目、发表论文或参加学术会议增强学术履历。' },
+      { title: '推荐信', detail: '与导师和教授建立密切联系，以便为你撰写强有力的推荐信。' },
+      { title: '语言考试', detail: '如目标国家有要求，提前准备并考取 GRE、TOEFL 或 IELTS。' },
+      { title: '奖学金与资金', detail: '提前调研奖学金与资助项目，做好财务规划。' },
+      { title: '目标学校', detail: '确定目标院校与项目，梳理入学要求和申请截止日期。' },
+      { title: '个人陈述', detail: '起草个人陈述，突出研究兴趣与成果，提前准备好 Word 与 PPT。' },
+      { title: '申请材料', detail: '准备个人陈述、推荐信、官方成绩单等全部必需材料。' },
+      { title: '时间管理', detail: '制定清晰时间表，确保按时提交申请并应对面试。' },
     ],
   },
   bolian: {
     id: 'acad-bolian',
     index: '03',
     title: '博联介绍',
-    author: '胡文涛学长',
-    date: '2023年11月6日',
-    intro: '博联会不是学生会，也不是学联会，它是一个集学习、科研及就业等的学研平台。其主要任务为：',
+    intro: '博联会是一个集学习、科研及就业交流于一体的学研平台，主要方向包括：',
     tasks: [
-      '科普基础科研知识及检索功能，例如中、俄及国际常用数据库等；',
+      '科普基础科研知识及中、俄、国际常用文献数据库检索；',
       '分享各类型基金委 CSC 项目及俄罗斯奖学金的申报流程；',
-      '讲解科研论文及专利写作细节，期刊筛选及投稿流程；',
+      '讲解科研论文及专利写作细节、期刊筛选及投稿流程；',
       '分享各地政府及高校的人才引进政策；',
-      '组织学术交流会，以及组建学习、竞赛及科研小组。',
+      '组织学术交流会，组建学习、竞赛及科研小组。',
     ],
-    closing: '欢迎各位博士生，以及心向科研的优秀本硕生参加。大家一起学研，一起进步！',
-  },
-  courses: [
-    { num: '01', title: '科研入门-学术文献检索与管理', url: 'https://meeting.tencent.com/crm/23RwgQOa97' },
-    { num: '02', title: '科研入门-OriginLab绘图软件使用与文献计量分析', url: 'https://meeting.tencent.com/crm/2qdOmbJgf0' },
-    { num: '03', title: '科研入门-科研绘图和建模软件的使用方法', url: 'https://meeting.tencent.com/crm/2pMrWMDL5f' },
-    { num: '04', title: '刘亮, 肖硕亭 - Blender与GIS结合的地理可视化', url: 'https://meeting.tencent.com/crm/NQQOv8XXb4' },
-    { num: '05', title: '科研入门-Rhino软件建模科研绘图(1)-Rhino基础', url: 'https://meeting.tencent.com/crm/KeOzmYPWcc' },
-    { num: '06', title: '科研入门-Rhino软件建模科研绘图(1)-Vray插件', url: 'https://meeting.tencent.com/crm/29myAYbQd4' },
-    { num: '07', title: '科研入门-系统综述的书写', url: 'https://meeting.tencent.com/crm/2awEgJee6d' },
-    { num: '08', title: '科研入门-学术文献检索与分析方法', url: 'https://meeting.tencent.com/crm/29BDXd7P20' },
-    { num: '09', title: '科研入门-R语言多数据库文献数据清洗与标准化', url: 'https://meeting.tencent.com/crm/KWZmRrZ438' },
-    { num: '10', title: '科研入门-科研工具的使用、文献检索方法以及学术论文写作', url: 'https://meeting.tencent.com/crm/2jWoAbaJc4' },
-    { num: '11', title: '科研入门-软件安装学生邮箱激活、文献检索与计量分析软件', url: 'https://meeting.tencent.com/crm/KmV5G3jQf8' },
-    { num: '12', title: '科研入门-学术论文审稿意见修改', url: 'https://meeting.tencent.com/crm/K0B17vdL2b' },
-    { num: '13', title: '科研入门-文献综述撰写、研究方法优化及科研工作流', url: 'https://meeting.tencent.com/crm/Ke7gyrMW8b' },
-  ],
-  templates: {
-    author: '肖硕亭学长',
-    date: '2026年4月6日',
-    label: '打开投稿用模板文件',
-    repo: 'GarGarfie/Lab-research-files-templates',
-    url: 'https://github.com/GarGarfie/Lab-research-files-templates',
+    closing: '欢迎各位博士生以及心向科研的本硕同学加入，一起学研进步。',
   },
   vakPdfs: {
-    author: '李智',
-    date: '2026年2月26日',
+    index: '04',
+    title: '俄方同行评审期刊 VAK 分类资料',
     links: [
       {
         title: '同行评审科学出版物列表中的期刊按 K1、K2、K3 类别分布情况',
@@ -589,10 +484,17 @@ export interface SearchableEntry {
   category: GuideCategoryId | 'market';
   categoryLabel: string;
   keywords: string;
-  subAnchor?: string;
 }
 
 export const SEARCH_INDEX: SearchableEntry[] = [
+  {
+    id: 's-market',
+    title: '乌大校园二手与求购集市',
+    subtitle: '₽/¥ 双币标价、宿舍位置筛选、线下面交、生成微信群分享图',
+    category: 'market',
+    categoryLabel: '二手集市',
+    keywords: '二手 闲置 求购 出售 毕业 清仓 宿舍 面交 卢布 人民币',
+  },
   {
     id: 's-predeparture',
     title: '赴（返）俄留学行前提醒（驻俄使馆全文）',
@@ -616,7 +518,6 @@ export const SEARCH_INDEX: SearchableEntry[] = [
     category: 'procedures',
     categoryLabel: '叶卡手续',
     keywords: '指纹卡 移民局 警署 Сулимова 46 翻译 3000 卢布 ф 210',
-    subAnchor: 'fingerprint',
   },
   {
     id: 's-visa',
@@ -625,7 +526,6 @@ export const SEARCH_INDEX: SearchableEntry[] = [
     category: 'procedures',
     categoryLabel: '叶卡手续',
     keywords: '延签 签证延期 原件 复印件 小红书 66 蓝色笔 照片',
-    subAnchor: 'visa',
   },
   {
     id: 's-medical',
@@ -634,7 +534,6 @@ export const SEARCH_INDEX: SearchableEntry[] = [
     category: 'procedures',
     categoryLabel: '叶卡手续',
     keywords: '体检 校医院 艾检 胸透 109 106 105 108 疫苗 3000 2800 卢布',
-    subAnchor: 'medical',
   },
   {
     id: 's-archive',
@@ -677,20 +576,12 @@ export const SEARCH_INDEX: SearchableEntry[] = [
     keywords: '申博 博士 导师 推荐信 简历 IELTS TOEFL',
   },
   {
-    id: 's-courses',
-    title: '13 节科研入门腾讯会议课程回放',
-    subtitle: '文献检索、OriginLab、Blender+GIS、Rhino、R 语言清洗、审稿回复',
-    category: 'academic',
-    categoryLabel: '升学科研',
-    keywords: '科研课程 腾讯会议 OriginLab Blender GIS Rhino Vray R语言 审稿 综述',
-  },
-  {
     id: 's-vak',
     title: '俄方同行评审期刊 VAK K1/K2/K3 分类列表',
     subtitle: '副博士与博士学位论文官方期刊列表 PDF',
     category: 'academic',
     categoryLabel: '升学科研',
-    keywords: 'VAK 期刊 K1 K2 K3 副博士 模板 GitHub',
+    keywords: 'VAK 期刊 K1 K2 K3 副博士',
   },
   {
     id: 's-safety',
@@ -699,13 +590,5 @@ export const SEARCH_INDEX: SearchableEntry[] = [
     category: 'safety',
     categoryLabel: '领保急救',
     keywords: '领事保护 电话 报警 102 103 柴可夫斯基 领馆 12308',
-  },
-  {
-    id: 's-market',
-    title: '校园二手闲置与求购集市',
-    subtitle: '双币种 ₽/¥ 标价、按宿舍楼筛选、线下面交、生成微信群分享图',
-    category: 'market',
-    categoryLabel: '二手集市',
-    keywords: '二手 闲置 求购 出售 毕业 清仓 宿舍 面交 卢布 人民币',
   },
 ];

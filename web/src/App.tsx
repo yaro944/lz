@@ -10,7 +10,7 @@ import { GuideCategoryId } from './data/guideData';
 import { fetchListings } from './services/marketStore';
 import type { MarketListing } from './types/market';
 
-const THEME_STORAGE_KEY = 'ncwu-urfu-theme';
+const THEME_STORAGE_KEY = 'ncwu-urfu-theme-v2';
 
 interface ParsedHash {
   route: ActiveRoute;
@@ -78,7 +78,7 @@ export const App: React.FC = () => {
     } catch {
       // ignore
     }
-    return 'dark';
+    return 'light';
   });
 
   const [listings, setListings] = useState<MarketListing[]>([]);
@@ -86,12 +86,11 @@ export const App: React.FC = () => {
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
   const [postOpen, setPostOpen] = useState<boolean>(false);
 
-  // Apply theme attribute to <html>
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'dark' ? '#070c14' : '#f6f7f9');
+      metaTheme.setAttribute('content', theme === 'light' ? '#f5f4f0' : '#0b0b0c');
     }
     try {
       localStorage.setItem(THEME_STORAGE_KEY, theme);
@@ -100,7 +99,6 @@ export const App: React.FC = () => {
     }
   }, [theme]);
 
-  // Load market listings
   const loadListings = useCallback(async () => {
     setLoadingMarket(true);
     try {
@@ -115,7 +113,6 @@ export const App: React.FC = () => {
     loadListings();
   }, [loadListings]);
 
-  // Listen to browser back/forward hash navigation
   useEffect(() => {
     const onHashChange = () => {
       const parsed = parseHash();
@@ -131,7 +128,6 @@ export const App: React.FC = () => {
     };
   }, []);
 
-  // Global Cmd/Ctrl + K search shortcut
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -197,20 +193,17 @@ export const App: React.FC = () => {
 
   return (
     <div
-      className={`bg-dot-matrix relative flex min-h-[100dvh] flex-col ${
+      className={`relative flex min-h-[100dvh] flex-col bg-[var(--bg)] text-[var(--ink)] ${
         isViewportLockedOnDesktop ? 'lg:h-[100dvh] lg:overflow-hidden' : ''
       }`}
     >
-      {/* Subtle Blue & Orange Ambient Atmosphere */}
-      <div className="ambient-glow" aria-hidden="true" />
-
       <TopNav
         activeRoute={route}
         onNavigate={handleNavigate}
         onOpenSearch={() => setSearchOpen(true)}
         onOpenPostModal={() => setPostOpen(true)}
         theme={theme}
-        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
         activeMarketCount={activeMarketCount}
       />
 
@@ -220,7 +213,6 @@ export const App: React.FC = () => {
             listings={listings}
             onOpenGuide={handleOpenGuide}
             onOpenMarket={handleOpenMarket}
-            onOpenPostModal={() => setPostOpen(true)}
           />
           <FooterBar compact onOpenSafety={() => handleOpenGuide('safety')} />
         </>

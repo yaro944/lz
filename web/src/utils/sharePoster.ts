@@ -23,7 +23,7 @@ export function buildWechatCopyText(item: MarketListing): string {
     `价格：${priceText} ｜ 成色：${item.condition}`,
     `位置：${item.location} ｜ 分类：${item.category}`,
     item.description ? `说明：${item.description.slice(0, 90)}` : '',
-    `查看详情与联系方式：${url}`,
+    `详情与联系方式：${url}`,
   ]
     .filter(Boolean)
     .join('\n');
@@ -74,31 +74,30 @@ export async function generateSharePosterDataUrl(item: MarketListing): Promise<s
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('无法创建海报画布');
 
-  // Background — Deep Ural Midnight card
-  ctx.fillStyle = '#08101c';
+  // Minimal.gallery Warm Alabaster Paper Canvas
+  ctx.fillStyle = '#f5f4f0';
   ctx.fillRect(0, 0, width, height);
 
-  // Subtle top brand bar (NCWU blue + UrFU orange)
-  ctx.fillStyle = '#0a66c2';
-  ctx.fillRect(0, 0, width * 0.62, 10);
-  ctx.fillStyle = '#ed5a32';
-  ctx.fillRect(width * 0.62, 0, width * 0.38, 10);
+  // Crisp top hairline accent
+  ctx.fillStyle = '#111110';
+  ctx.fillRect(0, 0, width, 6);
 
-  // Header
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = '600 18px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif';
-  ctx.fillText('NCWU × UrFU · 乌拉尔联邦大学校园二手集市', 48, 56);
+  // Header metadata
+  ctx.fillStyle = '#52514c';
+  ctx.font = '600 17px ui-monospace, SFMono-Regular, system-ui, sans-serif';
+  ctx.fillText('NCWU / UrFU · YEKATERINBURG CAMPUS MARKET', 48, 56);
 
   // Image frame
   const imgX = 48;
   const imgY = 82;
   const imgW = width - 96;
-  const imgH = 400;
+  const imgH = 390;
 
-  ctx.fillStyle = '#0f1b2d';
-  ctx.beginPath();
-  ctx.roundRect(imgX, imgY, imgW, imgH, 24);
-  ctx.fill();
+  ctx.fillStyle = '#eae8e1';
+  ctx.fillRect(imgX, imgY, imgW, imgH);
+  ctx.strokeStyle = 'rgba(17,17,16,0.14)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(imgX, imgY, imgW, imgH);
 
   if (item.images.length > 0) {
     try {
@@ -111,7 +110,7 @@ export async function generateSharePosterDataUrl(item: MarketListing): Promise<s
       });
       ctx.save();
       ctx.beginPath();
-      ctx.roundRect(imgX, imgY, imgW, imgH, 24);
+      ctx.rect(imgX, imgY, imgW, imgH);
       ctx.clip();
       const scale = Math.max(imgW / loadedImg.width, imgH / loadedImg.height);
       const dw = loadedImg.width * scale;
@@ -119,101 +118,82 @@ export async function generateSharePosterDataUrl(item: MarketListing): Promise<s
       ctx.drawImage(loadedImg, imgX + (imgW - dw) / 2, imgY + (imgH - dh) / 2, dw, dh);
       ctx.restore();
     } catch {
-      // Fallback placeholder text inside image frame
-      ctx.fillStyle = '#64748b';
-      ctx.font = '700 28px system-ui, "PingFang SC", sans-serif';
+      ctx.fillStyle = '#52514c';
+      ctx.font = '600 28px system-ui, "PingFang SC", sans-serif';
       ctx.fillText(item.category, imgX + 36, imgY + imgH / 2);
     }
   } else {
-    // Editorial typographic placeholder for photo-less or want-to-buy posts
-    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.roundRect(imgX, imgY, imgW, imgH, 24);
-    ctx.stroke();
-
-    ctx.fillStyle = item.type === 'buy' ? '#3693f5' : '#f2643b';
-    ctx.font = '700 22px ui-monospace, monospace';
-    ctx.fillText(item.type === 'buy' ? 'WANT TO BUY · 校内求购' : 'CAMPUS MARKET · 校园闲置', imgX + 42, imgY + 165);
-
-    ctx.fillStyle = '#f1f5f9';
-    ctx.font = '800 42px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif';
-    wrapText(ctx, item.title, imgX + 42, imgY + 230, imgW - 84, 54, 2);
+    ctx.fillStyle = '#cf4a22';
+    ctx.font = '600 18px ui-monospace, monospace';
+    ctx.fillText(
+      item.type === 'buy' ? 'WANT TO BUY · 校内求购' : 'CAMPUS ITEM · 校内闲置',
+      imgX + 40,
+      imgY + 150,
+    );
+    ctx.fillStyle = '#111110';
+    ctx.font = '600 44px system-ui, "PingFang SC", "Microsoft YaHei UI", sans-serif';
+    wrapText(ctx, item.category, imgX + 40, imgY + 220, imgW - 80, 56, 2);
   }
 
-  // Badge pill
-  const badgeText =
-    item.type === 'buy' ? '校内求购' : item.graduationRush ? '毕业急出' : '在售闲置';
-  ctx.fillStyle = item.type === 'buy' ? '#0a66c2' : '#ed5a32';
-  ctx.beginPath();
-  ctx.roundRect(48, 514, 118, 36, 10);
-  ctx.fill();
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '700 18px system-ui, "PingFang SC", sans-serif';
-  ctx.fillText(badgeText, 71, 538);
+  // Type & Price
+  const typeText = item.type === 'buy' ? '校内求购' : item.graduationRush ? '毕业急出' : '在售闲置';
+  ctx.fillStyle = '#111110';
+  ctx.fillRect(48, 504, 114, 34);
+  ctx.fillStyle = '#f5f4f0';
+  ctx.font = '600 16px system-ui, "PingFang SC", sans-serif';
+  ctx.fillText(typeText, 72, 527);
 
-  // Price
   const priceLabel =
-    item.price === 0
-      ? '免费送'
-      : `${item.currency === 'RUB' ? '₽' : '¥'} ${item.price}`;
-  ctx.fillStyle = '#f2643b';
-  ctx.font = '800 42px ui-monospace, SFMono-Regular, system-ui, sans-serif';
-  ctx.fillText(priceLabel, 184, 546);
+    item.price === 0 ? '免费送' : `${item.currency === 'RUB' ? '₽' : '¥'}${item.price}`;
+  ctx.fillStyle = '#cf4a22';
+  ctx.font = '700 40px ui-monospace, SFMono-Regular, system-ui, sans-serif';
+  ctx.fillText(priceLabel, 182, 534);
 
   // Title
-  ctx.fillStyle = '#f8fafc';
-  ctx.font = '800 32px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif';
-  const nextY = wrapText(ctx, item.title, 48, 604, width - 96, 44, 2);
+  ctx.fillStyle = '#111110';
+  ctx.font = '600 30px system-ui, "PingFang SC", "Microsoft YaHei UI", sans-serif';
+  const nextY = wrapText(ctx, item.title, 48, 594, width - 96, 42, 2);
 
-  // Meta pills
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = '500 20px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif';
-  ctx.fillText(
-    `位置：${item.location}   ·   成色：${item.condition}   ·   分类：${item.category}`,
-    48,
-    nextY + 14,
-  );
+  // Meta
+  ctx.fillStyle = '#52514c';
+  ctx.font = '500 19px system-ui, "PingFang SC", "Microsoft YaHei UI", sans-serif';
+  ctx.fillText(`位置：${item.location}  ·  成色：${item.condition}`, 48, nextY + 12);
 
-  // Description snippet
-  ctx.fillStyle = '#cbd5e1';
-  ctx.font = '400 20px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif';
-  wrapText(ctx, item.description || '支持校内线下面交验货。', 48, nextY + 58, width - 96, 30, 2);
+  ctx.fillStyle = '#52514c';
+  ctx.font = '400 19px system-ui, "PingFang SC", "Microsoft YaHei UI", sans-serif';
+  wrapText(ctx, item.description || '支持校内线下面交验货。', 48, nextY + 54, width - 96, 28, 2);
 
-  // Bottom QR box
-  const footerY = 788;
-  ctx.fillStyle = '#0f1b2d';
+  // Hairline Footer + QR
+  const footerY = 790;
+  ctx.strokeStyle = 'rgba(17,17,16,0.16)';
   ctx.beginPath();
-  ctx.roundRect(48, footerY, width - 96, 148, 20);
-  ctx.fill();
+  ctx.moveTo(48, footerY);
+  ctx.lineTo(width - 48, footerY);
+  ctx.stroke();
 
   const shareUrl = buildItemShareUrl(item.id);
   const qrDataUrl = await QRCode.toDataURL(shareUrl, {
     width: 118,
     margin: 1,
-    color: { dark: '#08101c', light: '#ffffff' },
+    color: { dark: '#111110', light: '#faf9f6' },
   });
   const qrImg = await new Promise<HTMLImageElement>((resolve, reject) => {
     const el = new Image();
     el.onload = () => resolve(el);
-    el.onerror = () => reject(new Error('qr load fail'));
+    el.onerror = () => reject(new Error('qr fail'));
     el.src = qrDataUrl;
   });
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.roundRect(68, footerY + 15, 118, 118, 12);
-  ctx.fill();
-  ctx.drawImage(qrImg, 68, footerY + 15, 118, 118);
+  ctx.drawImage(qrImg, 48, footerY + 24, 118, 118);
 
-  ctx.fillStyle = '#f8fafc';
-  ctx.font = '700 22px system-ui, "PingFang SC", sans-serif';
-  ctx.fillText('扫码查看高清图与卖家联系方式', 208, footerY + 56);
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = '500 16px system-ui, "PingFang SC", sans-serif';
-  ctx.fillText('华水 × 乌大留学生互助平台 · 仅校内线下面交 · 严禁私下换汇', 208, footerY + 90);
-  ctx.fillStyle = '#3693f5';
-  ctx.font = '600 15px ui-monospace, monospace';
-  ctx.fillText('yaro944.github.io/lz', 208, footerY + 120);
+  ctx.fillStyle = '#111110';
+  ctx.font = '600 22px system-ui, "PingFang SC", sans-serif';
+  ctx.fillText('扫码查看详情与联系方式', 190, footerY + 62);
+  ctx.fillStyle = '#52514c';
+  ctx.font = '400 16px system-ui, "PingFang SC", sans-serif';
+  ctx.fillText('仅限乌大校内线下面交 · 严禁私下换汇', 190, footerY + 96);
+  ctx.fillStyle = '#82807a';
+  ctx.font = '500 15px ui-monospace, monospace';
+  ctx.fillText('yaro944.github.io/lz', 190, footerY + 128);
 
   return canvas.toDataURL('image/png');
 }
