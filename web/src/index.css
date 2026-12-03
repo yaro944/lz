@@ -223,6 +223,25 @@ body {
   animation: hotspotPulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
+@keyframes pixelMarquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.pixel-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: pixelMarquee 32s linear infinite;
+}
+
+.pixel-marquee-wrap:hover .pixel-marquee-track {
+  animation-play-state: paused;
+}
+
 /* Custom subtle scrollbars */
 .custom-scroll::-webkit-scrollbar {
   width: 5px;

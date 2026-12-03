@@ -13,7 +13,7 @@ import { assetUrl } from './utils/assetUrl';
 
 interface ParsedHash {
   route: ActiveRoute;
-  guideCat: GuideCategoryId;
+  guideCat: GuideCategoryId | null;
   marketItemId: string | null;
 }
 
@@ -35,7 +35,7 @@ function parseHash(): ParsedHash {
   if (segments[0] === 'market') {
     return {
       route: 'market',
-      guideCat: 'predeparture',
+      guideCat: null,
       marketItemId: params.get('item'),
     };
   }
@@ -44,20 +44,30 @@ function parseHash(): ParsedHash {
   }
   if (segments[0] === 'guide') {
     const maybeCat = segments[1] as GuideCategoryId | undefined;
-    const guideCat = maybeCat && VALID_GUIDE_CATS.includes(maybeCat) ? maybeCat : 'predeparture';
-    return { route: guideCat === 'safety' ? 'safety' : 'guide', guideCat, marketItemId: null };
+    if (maybeCat && VALID_GUIDE_CATS.includes(maybeCat)) {
+      return {
+        route: maybeCat === 'safety' ? 'safety' : 'guide',
+        guideCat: maybeCat,
+        marketItemId: null,
+      };
+    }
+    return { route: 'guide', guideCat: null, marketItemId: null };
   }
-  return { route: 'home', guideCat: 'predeparture', marketItemId: null };
+  return { route: 'home', guideCat: null, marketItemId: null };
 }
 
-function updateHash(route: ActiveRoute, guideCat?: GuideCategoryId, itemId?: string | null) {
+function updateHash(
+  route: ActiveRoute,
+  guideCat?: GuideCategoryId | null,
+  itemId?: string | null,
+) {
   let next = '#/';
   if (route === 'market') {
     next = itemId ? `#/market?item=${encodeURIComponent(itemId)}` : '#/market';
   } else if (route === 'safety') {
     next = '#/safety';
   } else if (route === 'guide') {
-    next = `#/guide/${guideCat || 'predeparture'}`;
+    next = guideCat ? `#/guide/${guideCat}` : '#/guide';
   }
   if (window.location.hash !== next) {
     window.history.pushState(null, '', next);
@@ -67,7 +77,7 @@ function updateHash(route: ActiveRoute, guideCat?: GuideCategoryId, itemId?: str
 export const App: React.FC = () => {
   const initial = parseHash();
   const [route, setRoute] = useState<ActiveRoute>(initial.route);
-  const [guideCat, setGuideCat] = useState<GuideCategoryId>(initial.guideCat);
+  const [guideCat, setGuideCat] = useState<GuideCategoryId | null>(initial.guideCat);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(initial.marketItemId);
 
   const [listings, setListings] = useState<MarketListing[]>([]);
@@ -118,9 +128,10 @@ export const App: React.FC = () => {
   useEffect(() => {
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', route === 'market' ? '#FFFFFF' : '#EEF0E4');
+      metaTheme.setAttribute('content', route === 'home' ? '#EEF0E4' : '#FFFFFF');
     }
-  }, [route]);
+    window.scrollTo(0, 0);
+  }, [route, guideCat]);
 
   const handleNavigate = (nextRoute: ActiveRoute) => {
     if (nextRoute === 'safety') {
@@ -128,14 +139,15 @@ export const App: React.FC = () => {
       setGuideCat('safety');
       setSelectedItemId(null);
       updateHash('safety');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     if (nextRoute === 'guide') {
-      const cat = guideCat === 'safety' ? 'predeparture' : guideCat;
       setRoute('guide');
-      setGuideCat(cat);
+      setGuideCat(null);
       setSelectedItemId(null);
-      updateHash('guide', cat);
+      updateHash('guide', null);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     if (nextRoute === 'market') {
@@ -145,8 +157,17 @@ export const App: React.FC = () => {
       return;
     }
     setRoute('home');
+    setGuideCat(null);
     setSelectedItemId(null);
     updateHash('home');
+  };
+
+  const handleOpenGuideIndex = () => {
+    setRoute('guide');
+    setGuideCat(null);
+    setSelectedItemId(null);
+    updateHash('guide', null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleOpenGuide = (cat: GuideCategoryId) => {
@@ -155,6 +176,7 @@ export const App: React.FC = () => {
     setRoute(nextRoute);
     setSelectedItemId(null);
     updateHash(nextRoute, cat);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleOpenMarket = (itemId?: string) => {
@@ -174,27 +196,42 @@ export const App: React.FC = () => {
   const activeMarketCount = listings.filter((x) => x.status !== 'sold').length;
   const isHome = route === 'home';
   const isMarket = route === 'market';
+  const isGuide = route === 'guide' || route === 'safety';
 
   return (
     <div
-      className={`relative flex min-h-[100dvh] flex-col lg:h-[100dvh] lg:overflow-hidden ${
-        isMarket ? 'bg-white text-[#111111]' : 'bg-[var(--sage-bg)] text-[var(--sage-ink)]'
+      className={`relative flex min-h-[100dvh] flex-col ${
+        isHome
+          ? 'bg-[var(--sage-bg)] text-[var(--sage-ink)] lg:h-[100dvh] lg:overflow-hidden'
+          : isMarket
+            ? 'bg-white text-[#111111] lg:h-[100dvh] lg:overflow-hidden'
+            : 'bg-white text-[#111111]'
       }`}
     >
-      {/* Full-Bleed Sunlit Birch Morning Wash Background (Home Only) */}
+      {/* Full-Bleed Sunlit UrFU Mira 17 + Birch Morning Wash Background (Home Only) */}
       {isHome && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: `url(${assetUrl('images/hero-bg.webp')})` }}
-        />
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat"
+            style={{ backgroundImage: `url(${assetUrl('images/hero-bg.webp')})` }}
+          />
+          {/* Soft upper-center pale-sage luminous veil guaranteeing effortless headline readability */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 z-0"
+            style={{
+              background:
+                'radial-gradient(ellipse 68% 48% at 50% 24%, rgba(238,240,228,0.68) 0%, rgba(238,240,228,0.22) 60%, rgba(238,240,228,0.06) 100%)',
+            }}
+          />
+        </>
       )}
 
       <TopNav
         activeRoute={route}
         onNavigate={handleNavigate}
         onOpenSearch={() => setSearchOpen(true)}
-        onOpenPostModal={() => setPostOpen(true)}
         activeMarketCount={activeMarketCount}
       />
 
@@ -202,6 +239,7 @@ export const App: React.FC = () => {
         <>
           <HomePortal
             listings={listings}
+            onOpenGuideIndex={handleOpenGuideIndex}
             onOpenGuide={handleOpenGuide}
             onOpenMarket={handleOpenMarket}
           />
@@ -209,12 +247,17 @@ export const App: React.FC = () => {
         </>
       )}
 
-      {(route === 'guide' || route === 'safety') && (
+      {isGuide && (
         <>
           <GuideWorkspace
             activeCategory={guideCat}
-            onSelectCategory={handleOpenGuide}
-            onBackHome={() => handleNavigate('home')}
+            onSelectCategory={(cat) => {
+              if (cat === null) {
+                handleOpenGuideIndex();
+              } else {
+                handleOpenGuide(cat);
+              }
+            }}
           />
           <FooterBar onOpenSafety={() => handleOpenGuide('safety')} />
         </>

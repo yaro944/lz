@@ -745,24 +745,24 @@ export const MarketView: React.FC<MarketViewProps> = ({
 
                     {/* Item Details */}
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[10px] font-medium tracking-[0.08em] uppercase text-[#989894]">
+                      <p className="truncate text-[11.5px] font-medium tracking-[0.06em] uppercase text-[#8a8a86]">
                         {item.location} · {item.category}
                         {item.type === 'buy' ? ' · 求购' : item.graduationRush ? ' · 急出' : ''}
                       </p>
-                      <h3 className="mt-0.5 line-clamp-1 text-[13.5px] font-medium text-[#111111]">
+                      <h3 className="mt-0.5 line-clamp-1 text-[15px] font-medium text-[#111111]">
                         {item.title}
                       </h3>
                       <div className="mt-1 flex items-center gap-2">
-                        <span className="font-mono-num text-[13px] font-medium text-[#111111]">
+                        <span className="font-mono-num text-[14.5px] font-semibold text-[#111111]">
                           {formatPrice(item)}
                         </span>
                         {item.status !== 'available' && (
-                          <span className="text-[10.5px] text-[#8f8f8c]">
+                          <span className="text-[12px] text-[#8f8f8c]">
                             · {item.status === 'sold' ? '已出' : '已预订'}
                           </span>
                         )}
                         {stale && item.status === 'available' && (
-                          <span className="text-[10.5px] text-[#a86408]">· 超45天</span>
+                          <span className="text-[12px] text-[#a86408]">· 超45天</span>
                         )}
                       </div>
                     </div>
