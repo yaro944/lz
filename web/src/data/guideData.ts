@@ -17,7 +17,6 @@ export const SITE_META = {
     '本站点仅供赴乌拉尔联邦大学（叶卡捷琳堡）留学与生活参考，未经许可请勿商用。',
     '部分政策、费用与窗口位置具时效性，办理前请结合学校外办及微信群最新通知核实。',
     '校园二手集市仅作校内信息展示与线下面交撮合，不提供在线支付担保，严禁私下换汇及违禁物品。',
-    '乌拉尔联邦大学主楼摄影：Vyacheslav Bukharov（Wikimedia Commons, CC BY-SA 4.0）。',
   ],
   repoUrl: 'https://github.com/yaro944/lz',
   siteUrl: 'https://yaro944.github.io/lz/',

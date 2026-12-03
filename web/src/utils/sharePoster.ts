@@ -1,6 +1,7 @@
 import QRCode from 'qrcode';
 import { SITE_META } from '../data/guideData';
 import type { MarketListing } from '../types/market';
+import { assetUrl } from './assetUrl';
 
 export function buildItemShareUrl(itemId: string): string {
   const origin =
@@ -74,18 +75,18 @@ export async function generateSharePosterDataUrl(item: MarketListing): Promise<s
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('无法创建海报画布');
 
-  // Minimal.gallery Warm Alabaster Paper Canvas
-  ctx.fillStyle = '#f5f4f0';
+  // Pure-White Lookbook Studio Canvas
+  ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, width, height);
 
   // Crisp top hairline accent
-  ctx.fillStyle = '#111110';
-  ctx.fillRect(0, 0, width, 6);
+  ctx.fillStyle = '#111111';
+  ctx.fillRect(0, 0, width, 5);
 
   // Header metadata
-  ctx.fillStyle = '#52514c';
-  ctx.font = '600 17px ui-monospace, SFMono-Regular, system-ui, sans-serif';
-  ctx.fillText('NCWU / UrFU · YEKATERINBURG CAMPUS MARKET', 48, 56);
+  ctx.fillStyle = '#7a7a76';
+  ctx.font = '600 16px ui-monospace, SFMono-Regular, system-ui, sans-serif';
+  ctx.fillText('NCWU × UrFU · YEKATERINBURG CAMPUS SHOWROOM', 48, 56);
 
   // Image frame
   const imgX = 48;
@@ -93,79 +94,96 @@ export async function generateSharePosterDataUrl(item: MarketListing): Promise<s
   const imgW = width - 96;
   const imgH = 390;
 
-  ctx.fillStyle = '#eae8e1';
+  ctx.fillStyle = '#fafafa';
   ctx.fillRect(imgX, imgY, imgW, imgH);
-  ctx.strokeStyle = 'rgba(17,17,16,0.14)';
+  ctx.strokeStyle = 'rgba(17,17,17,0.08)';
   ctx.lineWidth = 1;
   ctx.strokeRect(imgX, imgY, imgW, imgH);
 
-  if (item.images.length > 0) {
+  const imageSrc =
+    item.images.length > 0
+      ? item.images[0]
+      : item.studioThumb
+        ? assetUrl(item.studioThumb)
+        : null;
+  const isStudioCutout = item.images.length === 0 && Boolean(item.studioThumb);
+
+  if (imageSrc) {
     try {
       const loadedImg = await new Promise<HTMLImageElement>((resolve, reject) => {
         const el = new Image();
         el.crossOrigin = 'anonymous';
         el.onload = () => resolve(el);
         el.onerror = () => reject(new Error('img fail'));
-        el.src = item.images[0];
+        el.src = imageSrc;
       });
       ctx.save();
       ctx.beginPath();
       ctx.rect(imgX, imgY, imgW, imgH);
       ctx.clip();
-      const scale = Math.max(imgW / loadedImg.width, imgH / loadedImg.height);
-      const dw = loadedImg.width * scale;
-      const dh = loadedImg.height * scale;
-      ctx.drawImage(loadedImg, imgX + (imgW - dw) / 2, imgY + (imgH - dh) / 2, dw, dh);
+      if (isStudioCutout) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(imgX, imgY, imgW, imgH);
+        const scale = Math.min((imgW - 40) / loadedImg.width, (imgH - 40) / loadedImg.height);
+        const dw = loadedImg.width * scale;
+        const dh = loadedImg.height * scale;
+        ctx.drawImage(loadedImg, imgX + (imgW - dw) / 2, imgY + (imgH - dh) / 2, dw, dh);
+      } else {
+        const scale = Math.max(imgW / loadedImg.width, imgH / loadedImg.height);
+        const dw = loadedImg.width * scale;
+        const dh = loadedImg.height * scale;
+        ctx.drawImage(loadedImg, imgX + (imgW - dw) / 2, imgY + (imgH - dh) / 2, dw, dh);
+      }
       ctx.restore();
     } catch {
-      ctx.fillStyle = '#52514c';
+      ctx.fillStyle = '#5a5a58';
       ctx.font = '600 28px system-ui, "PingFang SC", sans-serif';
       ctx.fillText(item.category, imgX + 36, imgY + imgH / 2);
     }
   } else {
-    ctx.fillStyle = '#cf4a22';
-    ctx.font = '600 18px ui-monospace, monospace';
+    ctx.fillStyle = '#7a7a76';
+    ctx.font = '600 17px ui-monospace, monospace';
     ctx.fillText(
       item.type === 'buy' ? 'WANT TO BUY · 校内求购' : 'CAMPUS ITEM · 校内闲置',
       imgX + 40,
       imgY + 150,
     );
-    ctx.fillStyle = '#111110';
+    ctx.fillStyle = '#111111';
     ctx.font = '600 44px system-ui, "PingFang SC", "Microsoft YaHei UI", sans-serif';
     wrapText(ctx, item.category, imgX + 40, imgY + 220, imgW - 80, 56, 2);
   }
 
   // Type & Price
   const typeText = item.type === 'buy' ? '校内求购' : item.graduationRush ? '毕业急出' : '在售闲置';
-  ctx.fillStyle = '#111110';
+  ctx.fillStyle = '#111111';
   ctx.fillRect(48, 504, 114, 34);
-  ctx.fillStyle = '#f5f4f0';
+  ctx.fillStyle = '#ffffff';
   ctx.font = '600 16px system-ui, "PingFang SC", sans-serif';
   ctx.fillText(typeText, 72, 527);
 
   const priceLabel =
     item.price === 0 ? '免费送' : `${item.currency === 'RUB' ? '₽' : '¥'}${item.price}`;
-  ctx.fillStyle = '#cf4a22';
+  ctx.fillStyle = '#111111';
   ctx.font = '700 40px ui-monospace, SFMono-Regular, system-ui, sans-serif';
   ctx.fillText(priceLabel, 182, 534);
 
   // Title
-  ctx.fillStyle = '#111110';
+  ctx.fillStyle = '#111111';
   ctx.font = '600 30px system-ui, "PingFang SC", "Microsoft YaHei UI", sans-serif';
   const nextY = wrapText(ctx, item.title, 48, 594, width - 96, 42, 2);
 
   // Meta
-  ctx.fillStyle = '#52514c';
+  ctx.fillStyle = '#5a5a58';
   ctx.font = '500 19px system-ui, "PingFang SC", "Microsoft YaHei UI", sans-serif';
   ctx.fillText(`位置：${item.location}  ·  成色：${item.condition}`, 48, nextY + 12);
 
-  ctx.fillStyle = '#52514c';
+  ctx.fillStyle = '#5a5a58';
   ctx.font = '400 19px system-ui, "PingFang SC", "Microsoft YaHei UI", sans-serif';
   wrapText(ctx, item.description || '支持校内线下面交验货。', 48, nextY + 54, width - 96, 28, 2);
 
   // Hairline Footer + QR
   const footerY = 790;
-  ctx.strokeStyle = 'rgba(17,17,16,0.16)';
+  ctx.strokeStyle = 'rgba(17,17,17,0.12)';
   ctx.beginPath();
   ctx.moveTo(48, footerY);
   ctx.lineTo(width - 48, footerY);
@@ -175,7 +193,7 @@ export async function generateSharePosterDataUrl(item: MarketListing): Promise<s
   const qrDataUrl = await QRCode.toDataURL(shareUrl, {
     width: 118,
     margin: 1,
-    color: { dark: '#111110', light: '#faf9f6' },
+    color: { dark: '#111111', light: '#ffffff' },
   });
   const qrImg = await new Promise<HTMLImageElement>((resolve, reject) => {
     const el = new Image();

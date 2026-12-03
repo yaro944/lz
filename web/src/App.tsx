@@ -9,8 +9,7 @@ import { ActiveRoute, TopNav } from './components/TopNav';
 import { GuideCategoryId } from './data/guideData';
 import { fetchListings } from './services/marketStore';
 import type { MarketListing } from './types/market';
-
-const THEME_STORAGE_KEY = 'ncwu-urfu-theme-v2';
+import { assetUrl } from './utils/assetUrl';
 
 interface ParsedHash {
   route: ActiveRoute;
@@ -71,33 +70,10 @@ export const App: React.FC = () => {
   const [guideCat, setGuideCat] = useState<GuideCategoryId>(initial.guideCat);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(initial.marketItemId);
 
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    try {
-      const saved = localStorage.getItem(THEME_STORAGE_KEY);
-      if (saved === 'light' || saved === 'dark') return saved;
-    } catch {
-      // ignore
-    }
-    return 'light';
-  });
-
   const [listings, setListings] = useState<MarketListing[]>([]);
   const [loadingMarket, setLoadingMarket] = useState<boolean>(true);
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
   const [postOpen, setPostOpen] = useState<boolean>(false);
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'light' ? '#f5f4f0' : '#0b0b0c');
-    }
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch {
-      // ignore
-    }
-  }, [theme]);
 
   const loadListings = useCallback(async () => {
     setLoadingMarket(true);
@@ -138,6 +114,13 @@ export const App: React.FC = () => {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
+
+  useEffect(() => {
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', route === 'market' ? '#FFFFFF' : '#EEF0E4');
+    }
+  }, [route]);
 
   const handleNavigate = (nextRoute: ActiveRoute) => {
     if (nextRoute === 'safety') {
@@ -189,32 +172,40 @@ export const App: React.FC = () => {
   };
 
   const activeMarketCount = listings.filter((x) => x.status !== 'sold').length;
-  const isViewportLockedOnDesktop = route === 'home' || route === 'guide' || route === 'safety';
+  const isHome = route === 'home';
+  const isMarket = route === 'market';
 
   return (
     <div
-      className={`relative flex min-h-[100dvh] flex-col bg-[var(--bg)] text-[var(--ink)] ${
-        isViewportLockedOnDesktop ? 'lg:h-[100dvh] lg:overflow-hidden' : ''
+      className={`relative flex min-h-[100dvh] flex-col lg:h-[100dvh] lg:overflow-hidden ${
+        isMarket ? 'bg-white text-[#111111]' : 'bg-[var(--sage-bg)] text-[var(--sage-ink)]'
       }`}
     >
+      {/* Full-Bleed Sunlit Birch Morning Wash Background (Home Only) */}
+      {isHome && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat"
+          style={{ backgroundImage: `url(${assetUrl('images/hero-bg.webp')})` }}
+        />
+      )}
+
       <TopNav
         activeRoute={route}
         onNavigate={handleNavigate}
         onOpenSearch={() => setSearchOpen(true)}
         onOpenPostModal={() => setPostOpen(true)}
-        theme={theme}
-        onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
         activeMarketCount={activeMarketCount}
       />
 
-      {route === 'home' && (
+      {isHome && (
         <>
           <HomePortal
             listings={listings}
             onOpenGuide={handleOpenGuide}
             onOpenMarket={handleOpenMarket}
           />
-          <FooterBar compact onOpenSafety={() => handleOpenGuide('safety')} />
+          <FooterBar transparent onOpenSafety={() => handleOpenGuide('safety')} />
         </>
       )}
 
@@ -225,11 +216,11 @@ export const App: React.FC = () => {
             onSelectCategory={handleOpenGuide}
             onBackHome={() => handleNavigate('home')}
           />
-          <FooterBar compact onOpenSafety={() => handleOpenGuide('safety')} />
+          <FooterBar onOpenSafety={() => handleOpenGuide('safety')} />
         </>
       )}
 
-      {route === 'market' && (
+      {isMarket && (
         <MarketView
           listings={listings}
           loading={loadingMarket}
@@ -237,7 +228,6 @@ export const App: React.FC = () => {
           onSelectItemId={handleSelectMarketItemId}
           onOpenPostModal={() => setPostOpen(true)}
           onRefresh={loadListings}
-          onOpenSafety={() => handleOpenGuide('safety')}
         />
       )}
 

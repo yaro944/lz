@@ -48,9 +48,12 @@ export interface MarketListing {
   status: ListingStatus;
   createdAt: string;
   updatedAt: string;
-  /** Client-side / lightweight management code for editing or marking sold without full account */
   manageCode?: string;
   isDemo?: boolean;
+  /** Optional relative public path thumbnail for curated showroom items */
+  studioThumb?: string;
+  /** Optional interactive hotspot coordinates (%) on the Showroom studio lookbook */
+  hotspot?: { x: number; y: number; shortLabel: string };
 }
 
 export interface CreateListingInput {

@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { CreateListingInput, ListingStatus, MarketListing } from '../types/market';
 
-const STORAGE_KEY = 'ncwu-urfu-market-listings-v1';
+const STORAGE_KEY = 'ncwu-urfu-market-listings-v3';
 const INVITE_UNLOCK_KEY = 'ncwu-urfu-market-invite-ok';
 const OWNED_CODES_KEY = 'ncwu-urfu-market-owned-codes';
 
@@ -25,7 +25,7 @@ const SEED_LISTINGS: MarketListing[] = [
   {
     id: 'demo-monitor-24',
     type: 'sell',
-    title: 'Redmi 23.8 寸 1080P IPS 显示器（带俄标电源转接头 + HDMI 线）',
+    title: 'Redmi 23.8 寸 1080P IPS 显示器（带俄标电源线 + HDMI）',
     price: 6500,
     currency: 'RUB',
     negotiable: true,
@@ -36,12 +36,14 @@ const SEED_LISTINGS: MarketListing[] = [
     description:
       '写论文、跑仿真必备外接副屏，自用一年爱惜使用，原盒还在。毕业回国急出，支持宿舍楼下当面插笔记本测试，微信转人民币或俄卡转卢布均可。',
     images: [],
+    studioThumb: 'images/market/thumb-monitor.webp',
+    hotspot: { x: 50, y: 26, shortLabel: '23.8" IPS 显示器' },
     contactType: 'wechat',
-    contactValue: '演示示例（配置云端后显示真实微信号）',
+    contactValue: '演示示例（接入云端后显示真实微信号）',
     sellerName: '老校区同学（示例）',
     status: 'available',
-    createdAt: daysAgoIso(2),
-    updatedAt: daysAgoIso(2),
+    createdAt: daysAgoIso(1),
+    updatedAt: daysAgoIso(1),
     manageCode: 'DEMO01',
     isDemo: true,
   },
@@ -59,19 +61,21 @@ const SEED_LISTINGS: MarketListing[] = [
     description:
       '一人或两人用刚刚好，带蒸笼和量杯，宿舍限功率也能稳稳使用。新校区宿舍楼下自提优先，可小刀。',
     images: [],
+    studioThumb: 'images/market/thumb-rice-cooker.webp',
+    hotspot: { x: 21, y: 58, shortLabel: '3L 迷你电饭锅' },
     contactType: 'telegram',
     contactValue: '@urfu_demo_seller',
     sellerName: '新校区同学（示例）',
     status: 'available',
-    createdAt: daysAgoIso(5),
-    updatedAt: daysAgoIso(5),
+    createdAt: daysAgoIso(2),
+    updatedAt: daysAgoIso(2),
     manageCode: 'DEMO02',
     isDemo: true,
   },
   {
     id: 'demo-winter-coat',
     type: 'sell',
-    title: '零下 30°C 极寒加厚长款羽绒服（L 码 · 黑色防风防水）',
+    title: '零下 30°C 极寒加厚羽绒服（L 码 · 炭黑防风防水）',
     price: 5200,
     currency: 'RUB',
     negotiable: false,
@@ -82,12 +86,14 @@ const SEED_LISTINGS: MarketListing[] = [
     description:
       '叶卡冬天实测抗风保暖，172-180cm 合适，刚洗干净收好。可在主楼（Мира 19）大厅试穿面交。',
     images: [],
+    studioThumb: 'images/market/thumb-winter-coat.webp',
+    hotspot: { x: 81, y: 57, shortLabel: '极寒加厚羽绒服' },
     contactType: 'wechat',
-    contactValue: '演示示例（配置云端后显示真实微信号）',
-    sellerName: '土木方向同学（示例）',
+    contactValue: '演示示例（接入云端后显示真实微信号）',
+    sellerName: '叶卡同学（示例）',
     status: 'available',
-    createdAt: daysAgoIso(7),
-    updatedAt: daysAgoIso(7),
+    createdAt: daysAgoIso(3),
+    updatedAt: daysAgoIso(3),
     manageCode: 'DEMO03',
     isDemo: true,
   },
@@ -103,21 +109,23 @@ const SEED_LISTINGS: MarketListing[] = [
     condition: '能稳定用就行',
     location: '乌大老校区宿舍',
     description:
-      '刚到叶卡入住老校区宿舍，想收一台闲置千兆路由器（小米 / TP-Link / 华为都可以），预算 1500 卢布左右，随时可上门自取！',
+      '刚到叶卡入住老校区宿舍，想收一台闲置千兆路由器（小米 / TP-Link / 华为都可以），预算 1500 卢布左右，随时可上门自取。',
     images: [],
+    studioThumb: 'images/market/thumb-router.webp',
+    hotspot: { x: 21, y: 80, shortLabel: '求购千兆路由器' },
     contactType: 'wechat',
-    contactValue: '演示示例（配置云端后显示真实微信号）',
-    sellerName: '26级新生（示例）',
+    contactValue: '演示示例（接入云端后显示真实微信号）',
+    sellerName: '新生同学（示例）',
     status: 'available',
-    createdAt: daysAgoIso(1),
-    updatedAt: daysAgoIso(1),
+    createdAt: daysAgoIso(4),
+    updatedAt: daysAgoIso(4),
     manageCode: 'DEMO04',
     isDemo: true,
   },
   {
     id: 'demo-free-textbooks',
     type: 'sell',
-    title: '俄语预科教材 + 笔记本散热支架 + 若干衣架（学弟学妹免费自取）',
+    title: '俄语预科教材 + 铝合金笔记本散热支架（免费自取）',
     price: 0,
     currency: 'RUB',
     negotiable: false,
@@ -125,14 +133,16 @@ const SEED_LISTINGS: MarketListing[] = [
     category: '免费赠送',
     condition: '实用整洁',
     location: '乌大老校区宿舍',
-    description: '离校打包免费送给华水新来的学弟学妹，顺手带走即可，不用客气！',
+    description: '离校打包免费送给新来叶卡的同学，顺手带走即可，不用客气。',
     images: [],
+    studioThumb: 'images/market/thumb-textbooks.webp',
+    hotspot: { x: 73, y: 81, shortLabel: '预科教材 + 支架' },
     contactType: 'telegram',
     contactValue: '@urfu_demo_free',
     sellerName: '离校同学（示例）',
     status: 'available',
-    createdAt: daysAgoIso(3),
-    updatedAt: daysAgoIso(3),
+    createdAt: daysAgoIso(5),
+    updatedAt: daysAgoIso(5),
     manageCode: 'DEMO05',
     isDemo: true,
   },
@@ -161,7 +171,7 @@ export function verifyAndUnlockInvite(input: string): boolean {
     try {
       localStorage.setItem(INVITE_UNLOCK_KEY, EXPECTED_INVITE_CODE);
     } catch {
-      // ignore storage failure in private browsing
+      // ignore
     }
     return true;
   }
@@ -205,7 +215,7 @@ function writeLocalListings(items: MarketListing[]): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   } catch {
-    // ignore quota errors
+    // ignore
   }
 }
 

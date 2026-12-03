@@ -1,61 +1,51 @@
 @import "tailwindcss";
 
 /*
-  Gallery-Minimalist Design System
-  Inspired by Minimal.gallery, Recent, Footer.design, MotionSites & React Bits.
-  Pure matte paper & obsidian grounds, razor-sharp 1px hairlines, radical restraint,
-  and one surgical terracotta accent. Zero dashboard card clutter.
+  Dual-Surface Cohesion System:
+  1. Home & Guide: "Ural Morning Quiet" — pale sage-ivory (#EEF0E4), deep moss ink (#28311F),
+     dark moss pills (#2C3A22), sunlit birch atmosphere & frosted glass cards.
+  2. Marketplace Showroom: Pure gallery white (#FFFFFF), razor hairline dividers,
+     interactive Lookbook hotspot dots & crisp monochrome black CTAs.
 */
 
-:root,
-[data-theme="light"] {
-  --bg: #f5f4f0;
-  --bg-subtle: #eeece6;
-  --surface: #faf9f6;
-  --surface-glass: rgba(245, 244, 240, 0.84);
-  --surface-hover: #eae8e1;
-  --line: rgba(17, 17, 16, 0.11);
-  --line-strong: rgba(17, 17, 16, 0.24);
-  --ink: #111110;
-  --ink-secondary: #52514c;
-  --ink-muted: #82807a;
-  --accent: #cf4a22;
-  --accent-soft: rgba(207, 74, 34, 0.09);
-  --blue: #1a5396;
-  --blue-soft: rgba(26, 83, 150, 0.08);
-  --emerald: #177a56;
-  --emerald-soft: rgba(23, 122, 86, 0.09);
-  --amber: #a86408;
-  --amber-soft: rgba(168, 100, 8, 0.1);
-  --btn-bg: #111110;
-  --btn-ink: #f5f4f0;
-  --btn-hover: #292927;
-  --modal-shadow: 0 30px 90px rgba(17, 17, 16, 0.18);
-}
+:root {
+  --sage-bg: #eef0e4;
+  --sage-surface: #f7f8f2;
+  --sage-ink: #28311f;
+  --sage-ink-soft: #545f4a;
+  --sage-ink-muted: #7a8570;
+  --moss-btn: #2c3a22;
+  --moss-btn-hover: #1e2917;
+  --sage-line: rgba(40, 49, 31, 0.11);
+  --sage-line-strong: rgba(40, 49, 31, 0.22);
+  --sage-accent: #4c6b36;
+  --sage-bar: #a9d18e;
 
-[data-theme="dark"] {
-  --bg: #0b0b0c;
-  --bg-subtle: #111113;
-  --surface: #131315;
-  --surface-glass: rgba(11, 11, 12, 0.84);
-  --surface-hover: #1b1b1e;
-  --line: rgba(243, 242, 238, 0.11);
-  --line-strong: rgba(243, 242, 238, 0.24);
-  --ink: #f3f2ee;
-  --ink-secondary: #a8a69e;
-  --ink-muted: #6f6e68;
-  --accent: #eb6138;
-  --accent-soft: rgba(235, 97, 56, 0.14);
-  --blue: #6aa4e8;
-  --blue-soft: rgba(106, 164, 232, 0.12);
-  --emerald: #34c78d;
-  --emerald-soft: rgba(52, 199, 141, 0.12);
-  --amber: #f0ab3c;
-  --amber-soft: rgba(240, 171, 60, 0.13);
-  --btn-bg: #f3f2ee;
-  --btn-ink: #0b0b0c;
-  --btn-hover: #dcdad3;
-  --modal-shadow: 0 36px 100px rgba(0, 0, 0, 0.65);
+  /* Pure White Editorial Showroom Tokens (Marketplace) */
+  --shop-bg: #ffffff;
+  --shop-subtle: #f7f7f6;
+  --shop-ink: #111111;
+  --shop-secondary: #5a5a58;
+  --shop-muted: #8f8f8c;
+  --shop-line: rgba(17, 17, 17, 0.09);
+  --shop-line-strong: rgba(17, 17, 17, 0.2);
+
+  /* Shared semantic aliases for GuideWorkspace & Modals (harmonized with Ural Morning Quiet) */
+  --bg: #f4f5ee;
+  --surface: #ffffff;
+  --surface-hover: #eaede1;
+  --line: rgba(40, 49, 31, 0.11);
+  --line-strong: rgba(40, 49, 31, 0.24);
+  --ink: #28311f;
+  --ink-secondary: #545f4a;
+  --ink-muted: #7a8570;
+  --accent: #3d5b2a;
+  --accent-soft: rgba(61, 91, 42, 0.1);
+  --emerald: #1f7a53;
+  --btn-bg: #2c3a22;
+  --btn-ink: #f6f8f1;
+  --btn-hover: #1e2917;
+  --modal-shadow: 0 30px 90px rgba(40, 49, 31, 0.16);
 }
 
 * {
@@ -68,8 +58,8 @@ body,
   margin: 0;
   padding: 0;
   min-height: 100%;
-  background: var(--bg);
-  color: var(--ink);
+  background: var(--sage-bg);
+  color: var(--sage-ink);
   font-family: "Inter", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -77,7 +67,10 @@ body,
 
 body {
   overflow-x: hidden;
-  transition: background-color 260ms ease, color 260ms ease;
+}
+
+.font-editorial {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "Georgia", "Times New Roman", "PingFang SC", "Microsoft YaHei UI", serif;
 }
 
 .font-mono-num {
@@ -85,9 +78,84 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Tactile monochrome gallery button (Uiverse / MotionSites restraint) */
-.btn-gallery {
+/* Mindora-inspired proportional viewport scaling on desktop */
+.mindora-stage {
+  container-type: inline-size;
+  --u: max(min(100cqw / 1440, 100svh / 980), calc(100cqw / 1440 * 0.72));
+}
+
+@media (max-width: 900px) {
+  .mindora-stage {
+    --u: 1px;
+  }
+}
+
+/* Frosted glass photo card (Mindora aesthetic) */
+.glass-photo-card {
   position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.58);
+  box-shadow:
+    0 20px 50px rgba(40, 49, 31, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 280ms ease,
+    border-color 280ms ease,
+    box-shadow 320ms ease;
+}
+
+.glass-photo-card:hover {
+  transform: translateY(-4px);
+  background: rgba(255, 255, 255, 0.46);
+  border-color: rgba(255, 255, 255, 0.8);
+  box-shadow:
+    0 26px 60px rgba(40, 49, 31, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.glass-inner-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  background: linear-gradient(155deg, #c7d4bd 0%, #8fa284 100%);
+}
+
+/* Dark Moss Pill Button */
+.btn-moss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--moss-btn);
+  color: #f6f8f1;
+  border-radius: 9999px;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease, box-shadow 220ms ease;
+  box-shadow: 0 8px 24px rgba(44, 58, 34, 0.18);
+}
+
+.btn-moss:hover {
+  background: var(--moss-btn-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px rgba(44, 58, 34, 0.24);
+}
+
+.btn-moss:hover .btn-arrow {
+  transform: translate(2px, -2px);
+}
+
+.btn-arrow {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-gallery {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -101,11 +169,6 @@ body {
   transform: translateY(-1px);
 }
 
-.btn-gallery:active {
-  transform: translateY(0) scale(0.985);
-}
-
-/* Editorial underline link hover (Minimal.gallery signature) */
 .link-editorial {
   position: relative;
   display: inline-flex;
@@ -123,7 +186,7 @@ body {
   transform: scaleX(0.35);
   transform-origin: left;
   opacity: 0.45;
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
 }
 
 .link-editorial:hover::after {
@@ -131,34 +194,36 @@ body {
   opacity: 1;
 }
 
-/* Kinetic editorial directory row hover (Recent / MotionSites inspired) */
 .index-row {
   position: relative;
-  transition: background-color 220ms ease, padding-left 260ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.index-row::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background: var(--accent);
-  transform: scaleY(0);
-  transform-origin: center;
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 200ms ease;
 }
 
 .index-row:hover {
   background: var(--surface-hover);
 }
 
-.index-row:hover::before {
-  transform: scaleY(1);
+/* Pure White Showroom Lookbook Hotspot Dot (Image 1 aesthetic) */
+@keyframes hotspotPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.48;
+  }
+  70% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
 }
 
-/* Subtle custom scrollbars */
+.hotspot-ring {
+  animation: hotspotPulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Custom subtle scrollbars */
 .custom-scroll::-webkit-scrollbar {
   width: 5px;
   height: 5px;
@@ -169,11 +234,14 @@ body {
 }
 
 .custom-scroll::-webkit-scrollbar-thumb {
-  background: var(--line-strong);
+  background: rgba(17, 17, 17, 0.16);
   border-radius: 9999px;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hotspot-ring {
+    animation: none;
+  }
   *,
   *::before,
   *::after {
