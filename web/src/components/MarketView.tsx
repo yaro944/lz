@@ -18,7 +18,6 @@ import {
   X,
 } from 'lucide-react';
 import {
-  EXPECTED_INVITE_CODE,
   deleteListingWithCode,
   getSavedManageCode,
   isCloudMode,
@@ -250,7 +249,7 @@ export const MarketView: React.FC<MarketViewProps> = ({
               </button>
             ) : (
               <span className="font-mono-num hidden rounded-full border border-black/[0.08] px-3 py-1.5 text-[10.5px] text-[#7a7a76] sm:inline-block">
-                {isCloudMode ? '云端实时同步' : `演示口令 ${EXPECTED_INVITE_CODE}`}
+                {isCloudMode ? '云端实时同步' : '本地演示模式'}
               </span>
             )}
           </div>
@@ -451,7 +450,7 @@ export const MarketView: React.FC<MarketViewProps> = ({
                           setInviteInput(e.target.value);
                           setInviteError('');
                         }}
-                        placeholder={`输入微信群口令解锁（演示：${EXPECTED_INVITE_CODE}）`}
+                        placeholder="输入微信群口令解锁"
                         className="h-9 flex-1 border border-black/[0.12] bg-white px-3 text-xs text-[#111111] focus:border-[#111111] focus:outline-none"
                       />
                       <button

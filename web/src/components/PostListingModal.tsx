@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Copy, ImagePlus, Lock, Trash2, X } from 'lucide-react';
 import {
-  EXPECTED_INVITE_CODE,
   createListing,
   isInviteUnlocked,
   uploadCompressedImage,
@@ -183,11 +182,7 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
                   <div>
                     <p className="font-semibold text-[var(--ink)]">防垃圾广告验证</p>
                     <p>
-                      仅在发布信息或查看卖家联系方式时需验证一次微信群口令（当前演示口令：
-                      <strong className="font-mono-num text-[var(--accent)]">
-                        {EXPECTED_INVITE_CODE}
-                      </strong>
-                      ）。
+                      仅在发布信息或查看卖家联系方式时需验证一次微信群口令，请在微信群内查看最新口令。
                     </p>
                   </div>
                 </div>
