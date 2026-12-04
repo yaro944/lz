@@ -166,7 +166,9 @@ export const CommandSearch: React.FC<CommandSearchProps> = ({
                         </div>
                         <span className="font-mono-num shrink-0 text-xs font-semibold text-[var(--accent)]">
                           {item.price === 0
-                            ? '免费送'
+                            ? item.type === 'buy'
+                              ? '预算面议'
+                              : '免费送'
                             : `${item.currency === 'RUB' ? '₽' : '¥'}${item.price}`}
                         </span>
                       </button>

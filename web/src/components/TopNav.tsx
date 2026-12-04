@@ -145,12 +145,15 @@ export const TopNav: React.FC<TopNavProps> = ({
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="移动端底部导航"
-        className={`fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t px-2 backdrop-blur-xl md:hidden ${
+        className={`fixed inset-x-0 bottom-0 z-40 flex items-stretch justify-around border-t px-2 backdrop-blur-xl md:hidden ${
           isPureWhite
             ? 'border-black/[0.09] bg-white/95'
             : 'border-[var(--sage-line)] bg-[#f4f5ee]/95'
         }`}
-        style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))', paddingTop: '0.45rem' }}
+        style={{
+          height: 'calc(60px + env(safe-area-inset-bottom, 0px))',
+          paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+        }}
       >
         {NAV_ITEMS.map((item) => {
           const isActive = activeRoute === item.id;
@@ -159,7 +162,7 @@ export const TopNav: React.FC<TopNavProps> = ({
               key={item.id}
               type="button"
               onClick={() => onNavigate(item.id)}
-              className={`relative flex min-h-[48px] flex-1 flex-col items-center justify-center gap-1 text-[12.5px] font-medium transition-colors ${
+              className={`relative flex h-[60px] flex-1 flex-col items-center justify-center gap-1 text-[12.5px] font-medium transition-colors ${
                 isActive
                   ? isPureWhite
                     ? 'text-[#111111]'

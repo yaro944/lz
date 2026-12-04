@@ -1,9 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Copy, ImagePlus, Lock, Trash2, X } from 'lucide-react';
 import {
   createListing,
-  isInviteUnlocked,
   uploadCompressedImage,
   verifyAndUnlockInvite,
 } from '../services/marketStore';
@@ -19,6 +18,8 @@ import { compressImageFile } from '../utils/imageCompress';
 
 interface PostListingModalProps {
   open: boolean;
+  inviteUnlocked: boolean;
+  onInviteUnlocked: () => void;
   onClose: () => void;
   onPublished: (listing: MarketListing) => void;
 }
@@ -31,10 +32,11 @@ interface PendingPhoto {
 
 export const PostListingModal: React.FC<PostListingModalProps> = ({
   open,
+  inviteUnlocked,
+  onInviteUnlocked,
   onClose,
   onPublished,
 }) => {
-  const [unlocked, setUnlocked] = useState<boolean>(() => isInviteUnlocked());
   const [inviteInput, setInviteInput] = useState('');
   const [inviteErr, setInviteErr] = useState('');
 
@@ -52,6 +54,7 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
   const [contactValue, setContactValue] = useState('');
   const [sellerName, setSellerName] = useState('');
   const [photos, setPhotos] = useState<PendingPhoto[]>([]);
+  const [compressingPhotos, setCompressingPhotos] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
@@ -61,20 +64,44 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
   } | null>(null);
   const [codeCopied, setCodeCopied] = useState(false);
 
-  const resetAndClose = () => {
-    setCreatedResult(null);
+  const handleClose = () => {
+    if (submitting) return;
     setFormError('');
-    setTitle('');
-    setPrice('');
-    setDescription('');
-    setPhotos([]);
+    if (createdResult) {
+      setCreatedResult(null);
+      setCodeCopied(false);
+      setTitle('');
+      setPrice('');
+      setDescription('');
+      setPhotos([]);
+    }
     onClose();
   };
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !submitting) {
+        if (createdResult) {
+          setCreatedResult(null);
+          setCodeCopied(false);
+          setTitle('');
+          setPrice('');
+          setDescription('');
+          setPhotos([]);
+        }
+        setFormError('');
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, submitting, createdResult, onClose]);
 
   const handleUnlock = (e: React.FormEvent) => {
     e.preventDefault();
     if (verifyAndUnlockInvite(inviteInput)) {
-      setUnlocked(true);
+      onInviteUnlocked();
       setInviteInput('');
       setInviteErr('');
     } else {
@@ -86,6 +113,7 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
     const files = Array.from(e.target.files || []).slice(0, 3 - photos.length);
     if (files.length === 0) return;
     setFormError('');
+    setCompressingPhotos(true);
     try {
       const compressed = await Promise.all(files.map((f) => compressImageFile(f)));
       setPhotos((prev) => [
@@ -95,6 +123,7 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
     } catch (err) {
       setFormError(err instanceof Error ? err.message : '图片压缩失败');
     } finally {
+      setCompressingPhotos(false);
       e.target.value = '';
     }
   };
@@ -106,7 +135,9 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
     if (!contactValue.trim()) return setFormError('请填写微信号 / Telegram / 电话');
     const numericPrice = price.trim() === '' ? 0 : Number(price);
     if (Number.isNaN(numericPrice) || numericPrice < 0) {
-      return setFormError('请输入有效价格（0 表示免费赠送）');
+      return setFormError(
+        type === 'buy' ? '请输入有效预算（留空或填 0 表示预算面议）' : '请输入有效价格（0 表示免费赠送）',
+      );
     }
 
     setSubmitting(true);
@@ -150,7 +181,7 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-0 backdrop-blur-sm sm:items-center sm:p-4"
-          onClick={resetAndClose}
+          onClick={handleClose}
         >
           <motion.div
             initial={{ opacity: 0, y: 18 }}
@@ -167,15 +198,16 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
               </h2>
               <button
                 type="button"
-                onClick={resetAndClose}
+                disabled={submitting}
+                onClick={handleClose}
                 aria-label="关闭发布窗口"
-                className="text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                className="text-[var(--ink-muted)] hover:text-[var(--ink)] disabled:opacity-40"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            {!unlocked ? (
+            {!inviteUnlocked ? (
               <form onSubmit={handleUnlock} className="space-y-4 py-2">
                 <div className="flex items-start gap-3 border-l-2 border-[var(--accent)] pl-3.5 text-xs leading-6 text-[var(--ink-secondary)]">
                   <Lock className="mt-1 h-4 w-4 shrink-0 text-[var(--accent)]" />
@@ -196,7 +228,7 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
                   placeholder="输入微信群口令"
                   className="h-10 w-full border border-[var(--line)] bg-[var(--bg)] px-3.5 text-sm text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
                 />
-                {inviteErr && <p className="text-xs text-[var(--accent)]">{inviteErr}</p>}
+                {inviteErr && <p className="text-xs text-[#cf4a22]">{inviteErr}</p>}
                 <button
                   type="submit"
                   className="btn-gallery h-10 w-full rounded-full text-xs font-medium"
@@ -233,7 +265,7 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
                 </div>
                 <button
                   type="button"
-                  onClick={resetAndClose}
+                  onClick={handleClose}
                   className="btn-gallery h-10 w-full rounded-full text-xs font-medium"
                 >
                   查看帖子并生成分享海报
@@ -283,7 +315,7 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label className="mb-1 block text-xs text-[var(--ink-secondary)]">
-                      {type === 'sell' ? '价格（0 表示免费送）' : '期望预算'}
+                      {type === 'sell' ? '价格（0 表示免费送）' : '期望预算（留空表示面议）'}
                     </label>
                     <div className="flex gap-1.5">
                       <select
@@ -405,11 +437,12 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
                     {photos.length < 3 && (
                       <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 border border-dashed border-[var(--line-strong)] bg-[var(--bg)] text-[10px] text-[var(--ink-muted)] hover:border-[var(--ink)] hover:text-[var(--ink)]">
                         <ImagePlus className="h-4 w-4" />
-                        <span>传图</span>
+                        <span>{compressingPhotos ? '压缩中...' : '传图'}</span>
                         <input
                           type="file"
                           accept="image/*"
                           multiple
+                          disabled={compressingPhotos}
                           onChange={handleSelectPhotos}
                           className="hidden"
                         />
@@ -459,7 +492,7 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
                   </div>
                 </div>
 
-                {formError && <p className="text-xs text-[var(--accent)]">{formError}</p>}
+                {formError && <p className="text-xs text-[#cf4a22]">{formError}</p>}
 
                 <p className="text-[11px] text-[var(--ink-muted)]">
                   严禁发布私下换汇、违禁物品及虚假信息。
@@ -467,10 +500,10 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
 
                 <button
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting || compressingPhotos}
                   className="btn-gallery h-10 w-full rounded-full text-xs font-medium disabled:opacity-60"
                 >
-                  {submitting ? '正在压缩并发布...' : '立即发布'}
+                  {submitting ? '正在上传并发布...' : compressingPhotos ? '正在压缩图片...' : '立即发布'}
                 </button>
               </form>
             )}

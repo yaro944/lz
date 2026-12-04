@@ -1,8 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  ArrowLeft,
   ArrowRight,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Copy,
   Download,
@@ -21,13 +24,13 @@ import {
   deleteListingWithCode,
   getSavedManageCode,
   isCloudMode,
-  isInviteUnlocked,
   isListingStale,
   updateListingStatus,
   verifyAndUnlockInvite,
 } from '../services/marketStore';
 import {
   ListingStatus,
+  MARKET_CATEGORIES,
   MarketListing,
   URFU_LOCATIONS,
 } from '../types/market';
@@ -38,13 +41,15 @@ interface MarketViewProps {
   listings: MarketListing[];
   loading: boolean;
   selectedItemId: string | null;
+  inviteUnlocked: boolean;
+  onInviteUnlocked: () => void;
   onSelectItemId: (id: string | null) => void;
   onOpenPostModal: () => void;
   onRefresh: () => void;
 }
 
 function formatPrice(item: MarketListing): string {
-  if (item.price === 0) return '免费送';
+  if (item.price === 0) return item.type === 'buy' ? '预算面议' : '免费送';
   return `${item.currency === 'RUB' ? '₽' : '¥'}${item.price.toLocaleString('zh-CN')}`;
 }
 
@@ -62,35 +67,42 @@ export const MarketView: React.FC<MarketViewProps> = ({
   listings,
   loading,
   selectedItemId,
+  inviteUnlocked,
+  onInviteUnlocked,
   onSelectItemId,
   onOpenPostModal,
   onRefresh,
 }) => {
   const [tabType, setTabType] = useState<'all' | 'sell' | 'buy'>('all');
   const [currency, setCurrency] = useState<'ALL' | 'RUB' | 'CNY'>('ALL');
+  const [categoryFilter, setCategoryFilter] = useState<string>('全部分类');
   const [locationFilter, setLocationFilter] = useState<string>('全部地点');
   const [search, setSearch] = useState<string>('');
   const [hideSold, setHideSold] = useState<boolean>(true);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   // Selected Item interactive controls
-  const [inviteUnlocked, setInviteUnlocked] = useState<boolean>(() => isInviteUnlocked());
   const [inviteInput, setInviteInput] = useState('');
   const [inviteError, setInviteError] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [posterUrl, setPosterUrl] = useState<string | null>(null);
   const [posterLoading, setPosterLoading] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const [manageOpen, setManageOpen] = useState(false);
   const [manageCodeInput, setManageCodeInput] = useState('');
-  const [manageFeedback, setManageFeedback] = useState('');
+  const [manageFeedback, setManageFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(
+    null,
+  );
   const [manageBusy, setManageBusy] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return listings.filter((item) => {
       if (tabType !== 'all' && item.type !== tabType) return false;
       if (currency !== 'ALL' && item.currency !== currency) return false;
+      if (categoryFilter !== '全部分类' && item.category !== categoryFilter) return false;
       if (locationFilter !== '全部地点' && item.location !== locationFilter) return false;
       if (hideSold && item.status === 'sold') return false;
       if (q) {
@@ -99,12 +111,37 @@ export const MarketView: React.FC<MarketViewProps> = ({
       }
       return true;
     });
-  }, [listings, tabType, currency, locationFilter, hideSold, search]);
+  }, [listings, tabType, currency, categoryFilter, locationFilter, hideSold, search]);
 
   const selectedItem = useMemo(
     () => listings.find((x) => x.id === selectedItemId) || null,
     [listings, selectedItemId],
   );
+
+  // Sync per-item controls even when opened via direct URL hash or right after publishing
+  useEffect(() => {
+    setPosterUrl(null);
+    setManageOpen(false);
+    setManageFeedback(null);
+    setConfirmDelete(false);
+    setInviteError('');
+    setLightboxIndex(null);
+    setManageCodeInput(selectedItemId ? getSavedManageCode(selectedItemId) || '' : '');
+  }, [selectedItemId]);
+
+  // Lightbox keyboard navigation
+  useEffect(() => {
+    if (lightboxIndex === null || !selectedItem) return;
+    const total = selectedItem.images.length;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxIndex(null);
+      if (e.key === 'ArrowRight' && total > 1) setLightboxIndex((i) => (i === null ? null : (i + 1) % total));
+      if (e.key === 'ArrowLeft' && total > 1)
+        setLightboxIndex((i) => (i === null ? null : (i - 1 + total) % total));
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightboxIndex, selectedItem]);
 
   // Items that have interactive hotspot pins on the studio showroom lookbook
   const hotspotItems = useMemo(() => {
@@ -122,14 +159,24 @@ export const MarketView: React.FC<MarketViewProps> = ({
   }, [filtered]);
 
   const activeCount = listings.filter((x) => x.status !== 'sold').length;
+  const soldCount = listings.length - activeCount;
+  const hasActiveFilters =
+    tabType !== 'all' ||
+    currency !== 'ALL' ||
+    categoryFilter !== '全部分类' ||
+    locationFilter !== '全部地点' ||
+    search.trim() !== '';
+
+  const resetFilters = () => {
+    setTabType('all');
+    setCurrency('ALL');
+    setCategoryFilter('全部分类');
+    setLocationFilter('全部地点');
+    setSearch('');
+  };
 
   const selectItem = (item: MarketListing) => {
     onSelectItemId(item.id);
-    setPosterUrl(null);
-    setManageOpen(false);
-    setManageFeedback('');
-    setInviteError('');
-    setManageCodeInput(getSavedManageCode(item.id) || '');
     if (typeof window !== 'undefined' && window.innerWidth < 1024) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -138,6 +185,7 @@ export const MarketView: React.FC<MarketViewProps> = ({
   const clearSelection = () => {
     onSelectItemId(null);
     setPosterUrl(null);
+    setLightboxIndex(null);
   };
 
   const handleCopy = (key: string, text: string) => {
@@ -149,7 +197,7 @@ export const MarketView: React.FC<MarketViewProps> = ({
   const handleUnlockContact = (e: React.FormEvent) => {
     e.preventDefault();
     if (verifyAndUnlockInvite(inviteInput)) {
-      setInviteUnlocked(true);
+      onInviteUnlocked();
       setInviteInput('');
       setInviteError('');
     } else {
@@ -163,7 +211,7 @@ export const MarketView: React.FC<MarketViewProps> = ({
       const url = await generateSharePosterDataUrl(item);
       setPosterUrl(url);
     } catch {
-      setManageFeedback('海报生成失败，可直接复制群文案分享');
+      setManageFeedback({ type: 'err', text: '海报生成失败，可直接复制群文案分享' });
     } finally {
       setPosterLoading(false);
     }
@@ -171,21 +219,22 @@ export const MarketView: React.FC<MarketViewProps> = ({
 
   const handleStatusChange = async (item: MarketListing, nextStatus: ListingStatus) => {
     if (!manageCodeInput.trim()) {
-      setManageFeedback('请输入发帖时的 6 位管理码');
+      setManageFeedback({ type: 'err', text: '请输入发帖时的 6 位管理码' });
       return;
     }
     setManageBusy(true);
-    setManageFeedback('');
+    setManageFeedback(null);
+    setConfirmDelete(false);
     try {
       const ok = await updateListingStatus(item.id, manageCodeInput, nextStatus);
       if (ok) {
-        setManageFeedback('状态已更新');
+        setManageFeedback({ type: 'ok', text: '状态已更新' });
         onRefresh();
       } else {
-        setManageFeedback('管理码不匹配');
+        setManageFeedback({ type: 'err', text: '管理码不匹配' });
       }
     } catch (err) {
-      setManageFeedback(err instanceof Error ? err.message : '操作失败');
+      setManageFeedback({ type: 'err', text: err instanceof Error ? err.message : '操作失败' });
     } finally {
       setManageBusy(false);
     }
@@ -193,21 +242,29 @@ export const MarketView: React.FC<MarketViewProps> = ({
 
   const handleDelete = async (item: MarketListing) => {
     if (!manageCodeInput.trim()) {
-      setManageFeedback('请输入发帖时的 6 位管理码');
+      setManageFeedback({ type: 'err', text: '请输入发帖时的 6 位管理码' });
+      return;
+    }
+    if (!confirmDelete) {
+      setConfirmDelete(true);
+      setManageFeedback({ type: 'err', text: '删除后不可恢复，请再次点击“确认删除”' });
       return;
     }
     setManageBusy(true);
-    setManageFeedback('');
+    setManageFeedback(null);
     try {
       const ok = await deleteListingWithCode(item.id, manageCodeInput);
       if (ok) {
+        setConfirmDelete(false);
         onRefresh();
         clearSelection();
       } else {
-        setManageFeedback('管理码不匹配');
+        setConfirmDelete(false);
+        setManageFeedback({ type: 'err', text: '管理码不匹配' });
       }
     } catch (err) {
-      setManageFeedback(err instanceof Error ? err.message : '删除失败');
+      setConfirmDelete(false);
+      setManageFeedback({ type: 'err', text: err instanceof Error ? err.message : '删除失败' });
     } finally {
       setManageBusy(false);
     }
@@ -221,12 +278,16 @@ export const MarketView: React.FC<MarketViewProps> = ({
 
   return (
     <div className="flex flex-1 flex-col bg-white text-[#111111] lg:min-h-0 lg:overflow-hidden">
-      <div className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 lg:min-h-0 lg:grid-cols-[1fr_390px] xl:grid-cols-[1fr_420px]">
+      <div className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 lg:min-h-0 lg:grid-cols-[1fr_390px] lg:grid-rows-[minmax(0,1fr)] xl:grid-cols-[1fr_420px]">
         {/* LEFT PANE — Pure White Studio Showroom Stage (Image 1 Aesthetic) */}
-        <section className="custom-scroll relative flex flex-col justify-between bg-white px-5 py-6 sm:px-8 lg:min-h-0 lg:overflow-y-auto lg:px-12 lg:py-8">
-          {/* Top Bar inside Stage: LOOK 01 / Title (Left) + Circular × Button (Right) */}
+        <section
+          className={`custom-scroll relative flex flex-col justify-between bg-white px-5 sm:px-8 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:px-12 lg:py-8 ${
+            !selectedItem && hotspotItems.length === 0 ? 'py-4 lg:py-8' : 'py-6'
+          }`}
+        >
+          {/* Top Bar inside Stage: LOOK 01 / Title (Left) + Return / Status (Right) */}
           <div className="flex items-start justify-between gap-4">
-            <div>
+            <div className="min-w-0">
               <p className="font-mono-num text-[10px] font-medium tracking-[0.16em] uppercase text-[#989894]">
                 {selectedItem
                   ? `${selectedItem.type === 'buy' ? 'WANT TO BUY' : 'CAMPUS ITEM'} · ${selectedItem.category}`
@@ -241,14 +302,16 @@ export const MarketView: React.FC<MarketViewProps> = ({
               <button
                 type="button"
                 onClick={clearSelection}
-                aria-label="返回展厅热点视图"
+                aria-label="返回展厅视图"
                 title="返回展厅视图"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-black/[0.1] bg-white text-[#111111] transition hover:border-black/35 hover:bg-black/[0.02]"
+                className="flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-black/[0.12] bg-white px-3 text-xs font-medium text-[#111111] transition hover:border-black/35 hover:bg-black/[0.02] lg:h-10 lg:w-10 lg:px-0"
               >
-                <X className="h-4 w-4" />
+                <ArrowLeft className="h-3.5 w-3.5 lg:hidden" />
+                <span className="lg:hidden">返回</span>
+                <X className="hidden h-4 w-4 lg:block" />
               </button>
             ) : (
-              <span className="font-mono-num hidden rounded-full border border-black/[0.08] px-3 py-1.5 text-[10.5px] text-[#7a7a76] sm:inline-block">
+              <span className="font-mono-num shrink-0 rounded-full border border-black/[0.08] px-3 py-1.5 text-[10.5px] text-[#7a7a76]">
                 {isCloudMode ? '云端实时同步' : '本地演示模式'}
               </span>
             )}
@@ -263,7 +326,9 @@ export const MarketView: React.FC<MarketViewProps> = ({
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.99 }}
                 transition={{ duration: 0.24 }}
-                className="my-auto flex flex-col items-center justify-center py-4 lg:py-2"
+                className={`my-auto flex-col items-center justify-center py-4 lg:py-2 ${
+                  hotspotItems.length === 0 ? 'hidden lg:flex' : 'flex'
+                }`}
               >
                 {/* Pure-White Studio Still-Life with Interactive Pulsing Hotspot Dots */}
                 <div className="relative aspect-square w-full max-w-[440px] select-none sm:max-w-[500px] lg:max-w-[490px] xl:max-w-[540px]">
@@ -345,16 +410,34 @@ export const MarketView: React.FC<MarketViewProps> = ({
                 className="mx-auto my-4 w-full max-w-2xl space-y-6"
               >
                 {/* Item Photo(s) */}
-                <div className="flex flex-col items-center justify-center rounded-xl border border-black/[0.06] bg-[#fafafa] p-6">
+                <div className="flex flex-col items-center justify-center rounded-xl border border-black/[0.06] bg-[#fafafa] p-4 sm:p-6">
                   {selectedItem.images.length > 0 ? (
-                    <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div
+                      className={
+                        selectedItem.images.length === 1
+                          ? 'flex w-full justify-center'
+                          : 'grid w-full grid-cols-1 gap-3 sm:grid-cols-2'
+                      }
+                    >
                       {selectedItem.images.map((src, idx) => (
-                        <img
+                        <button
                           key={idx}
-                          src={src}
-                          alt={`${selectedItem.title} 图 ${idx + 1}`}
-                          className="max-h-72 w-full rounded-lg object-cover"
-                        />
+                          type="button"
+                          onClick={() => setLightboxIndex(idx)}
+                          aria-label={`放大查看第 ${idx + 1} 张实拍图`}
+                          className={`group relative overflow-hidden rounded-lg bg-white focus:outline-none ${
+                            selectedItem.images.length === 1 ? 'w-full max-w-md' : 'w-full'
+                          }`}
+                        >
+                          <img
+                            src={src}
+                            alt={`${selectedItem.title} 图 ${idx + 1}`}
+                            className="max-h-72 w-full cursor-zoom-in rounded-lg object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                          />
+                          <span className="pointer-events-none absolute right-2 bottom-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] text-white opacity-80 transition group-hover:opacity-100">
+                            点击放大
+                          </span>
+                        </button>
                       ))}
                     </div>
                   ) : selectedItem.studioThumb ? (
@@ -563,13 +646,36 @@ export const MarketView: React.FC<MarketViewProps> = ({
                         type="button"
                         disabled={manageBusy}
                         onClick={() => handleDelete(selectedItem)}
-                        className="inline-flex h-9 items-center gap-1 border border-[#cf4a22]/35 bg-white px-3 text-xs font-medium text-[#cf4a22] hover:bg-[#cf4a22]/5"
+                        className={`inline-flex h-9 items-center gap-1 border px-3 text-xs font-medium transition ${
+                          confirmDelete
+                            ? 'border-[#cf4a22] bg-[#cf4a22] text-white hover:bg-[#b53f1b]'
+                            : 'border-[#cf4a22]/35 bg-white text-[#cf4a22] hover:bg-[#cf4a22]/5'
+                        }`}
                       >
-                        <Trash2 className="h-3.5 w-3.5" /> 删除
+                        <Trash2 className="h-3.5 w-3.5" /> {confirmDelete ? '确认删除？' : '删除'}
                       </button>
+                      {confirmDelete && (
+                        <button
+                          type="button"
+                          disabled={manageBusy}
+                          onClick={() => {
+                            setConfirmDelete(false);
+                            setManageFeedback(null);
+                          }}
+                          className="h-9 border border-black/[0.12] bg-white px-2.5 text-xs text-[#5a5a58] hover:bg-black/[0.03]"
+                        >
+                          取消
+                        </button>
+                      )}
                     </div>
                     {manageFeedback && (
-                      <p className="mt-2 text-xs text-[#cf4a22]">{manageFeedback}</p>
+                      <p
+                        className={`mt-2 text-xs ${
+                          manageFeedback.type === 'ok' ? 'text-[#177a56]' : 'text-[#cf4a22]'
+                        }`}
+                      >
+                        {manageFeedback.text}
+                      </p>
                     )}
                   </div>
                 )}
@@ -577,29 +683,51 @@ export const MarketView: React.FC<MarketViewProps> = ({
             )}
           </AnimatePresence>
 
-          {/* Bottom Whisper Caption (EXACT Image 1 footer line) */}
-          <div className="pt-2 text-center">
+          {/* Bottom Whisper Caption */}
+          <div
+            className={`pt-2 text-center ${
+              !selectedItem && hotspotItems.length === 0 ? 'hidden lg:block' : 'block'
+            }`}
+          >
             <p className="font-mono-num text-[10px] tracking-[0.2em] uppercase text-[#a3a39e]">
               {selectedItem
                 ? '仅限校内线下面交验货 · 严禁私下换汇'
-                : 'TAP A DOT TO EXPLORE · 点击编号点位查看单品'}
+                : hotspotItems.length > 0
+                  ? 'TAP A DOT TO EXPLORE · 点击编号点位查看单品'
+                  : listings.length > 0
+                    ? 'SELECT AN ITEM · 点击右侧清单查看详情与联系方式'
+                    : 'URFU CAMPUS MARKET · 欢迎发布第一件校内闲置或求购'}
             </p>
           </div>
         </section>
 
-        {/* RIGHT SIDEBAR — Curated "In this look" Pure-White Item Rail (Image 1 Exact Style) */}
-        <aside className="flex flex-col border-t border-black/[0.08] bg-white pb-20 md:pb-0 lg:min-h-0 lg:border-t-0 lg:border-l">
+        {/* RIGHT SIDEBAR — Curated "In this look" Pure-White Item Rail */}
+        <aside className="flex flex-col border-t border-black/[0.08] bg-white pb-[calc(140px+env(safe-area-inset-bottom,0px))] md:pb-24 lg:h-full lg:min-h-0 lg:overflow-hidden lg:border-t-0 lg:border-l lg:pb-0">
           {/* Sidebar Header + Quiet Filters */}
-          <div className="shrink-0 border-b border-black/[0.08] px-6 pt-6 pb-4">
+          <div className="shrink-0 border-b border-black/[0.08] px-5 pt-5 pb-4 sm:px-6 lg:pt-6">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-[15px] font-medium tracking-[-0.01em] text-[#111111]">
                 本区闲置清单
               </h2>
               <div className="flex items-center gap-2">
+                {soldCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setHideSold((v) => !v)}
+                    className={`rounded-full border px-2.5 py-0.5 text-[11px] transition ${
+                      hideSold
+                        ? 'border-black/[0.09] text-[#7a7a76] hover:border-black/25 hover:text-[#111111]'
+                        : 'border-[#111111] bg-[#111111] text-white'
+                    }`}
+                  >
+                    {hideSold ? `显示已出 (${soldCount})` : `含已出 (${soldCount})`}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={onRefresh}
                   aria-label="刷新列表"
+                  title="刷新列表"
                   className="flex h-7 w-7 items-center justify-center rounded-full text-[#7a7a76] hover:bg-black/[0.04] hover:text-[#111111]"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -656,23 +784,48 @@ export const MarketView: React.FC<MarketViewProps> = ({
               </div>
             </div>
 
-            {/* Compact Search + Location */}
-            <div className="mt-3 flex items-center gap-2">
-              <div className="relative flex-1">
-                <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#a3a39e]" />
-                <input
-                  type="text"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="搜物品、宿舍..."
-                  className="h-8 w-full border border-black/[0.09] bg-[#fafafa] pr-2 pl-8 text-xs text-[#111111] placeholder:text-[#a3a39e] focus:border-[#111111] focus:bg-white focus:outline-none"
-                />
-              </div>
+            {/* Compact Search */}
+            <div className="mt-3 relative">
+              <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#a3a39e]" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="搜物品、宿舍、分类..."
+                className="h-8 w-full border border-black/[0.09] bg-[#fafafa] pr-7 pl-8 text-xs text-[#111111] placeholder:text-[#a3a39e] focus:border-[#111111] focus:bg-white focus:outline-none"
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  aria-label="清空搜索"
+                  className="absolute top-1/2 right-2 -translate-y-1/2 text-[#8f8f8c] hover:text-[#111111]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+
+            {/* Category + Location Filters */}
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <select
+                aria-label="按分类筛选"
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+                className="h-8 w-full border border-black/[0.09] bg-[#fafafa] px-2 text-[11px] text-[#5a5a58] focus:border-[#111111] focus:outline-none"
+              >
+                <option value="全部分类">全部分类</option>
+                {MARKET_CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
               <select
                 aria-label="按位置筛选"
                 value={locationFilter}
                 onChange={(e) => setLocationFilter(e.target.value)}
-                className="h-8 max-w-[126px] border border-black/[0.09] bg-[#fafafa] px-2 text-[11px] text-[#5a5a58] focus:border-[#111111] focus:outline-none"
+                className="h-8 w-full border border-black/[0.09] bg-[#fafafa] px-2 text-[11px] text-[#5a5a58] focus:border-[#111111] focus:outline-none"
               >
                 <option value="全部地点">全部宿舍</option>
                 {URFU_LOCATIONS.map((loc) => (
@@ -685,19 +838,50 @@ export const MarketView: React.FC<MarketViewProps> = ({
           </div>
 
           {/* Scrollable Numbered Lookbook List */}
-          <div className="custom-scroll flex-1 divide-y divide-black/[0.07] overflow-y-auto px-6">
-            {filtered.length === 0 ? (
+          <div className="custom-scroll flex-1 divide-y divide-black/[0.07] px-5 sm:px-6 lg:overflow-y-auto">
+            {loading && listings.length === 0 ? (
+              <div className="py-12 text-center text-xs text-[#8f8f8c]">正在同步最新闲置...</div>
+            ) : filtered.length === 0 ? (
               <div className="py-12 text-center text-xs text-[#8f8f8c]">
-                当前筛选下暂无物品
-                <label className="mt-2 block cursor-pointer text-[#111111]">
-                  <input
-                    type="checkbox"
-                    checked={hideSold}
-                    onChange={(e) => setHideSold(e.target.checked)}
-                    className="mr-1.5 accent-[#111111]"
-                  />
-                  隐藏已出商品
-                </label>
+                {listings.length === 0 ? (
+                  <div className="space-y-3">
+                    <p className="text-sm font-medium text-[#111111]">还没有同学发布闲置或求购</p>
+                    <p className="leading-relaxed text-[#7a7a76]">
+                      有带不走的显示器、小家电、冬装，或想收宿舍用品？来发第一条吧。
+                    </p>
+                    <button
+                      type="button"
+                      onClick={onOpenPostModal}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#111111] px-4 text-xs font-medium text-white transition hover:bg-[#262626]"
+                    >
+                      发布第一件闲置 <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    <p>当前筛选下暂无物品</p>
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                      {hasActiveFilters && (
+                        <button
+                          type="button"
+                          onClick={resetFilters}
+                          className="rounded-full border border-black/[0.14] px-3 py-1 text-[11px] text-[#111111] hover:bg-black/[0.03]"
+                        >
+                          重置筛选
+                        </button>
+                      )}
+                      {soldCount > 0 && hideSold && (
+                        <button
+                          type="button"
+                          onClick={() => setHideSold(false)}
+                          className="rounded-full border border-black/[0.14] px-3 py-1 text-[11px] text-[#111111] hover:bg-black/[0.03]"
+                        >
+                          查看已出商品 ({soldCount})
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
             ) : (
               filtered.map((item, idx) => {
@@ -782,9 +966,9 @@ export const MarketView: React.FC<MarketViewProps> = ({
             )}
           </div>
 
-          {/* Sticky Bottom Pure-Black Full-Width Action Bar (Image 1 Exact Style) */}
-          <div className="shrink-0 border-t border-black/[0.08] bg-white px-6 pt-5 pb-24 md:pb-5">
-            <div className="mb-3.5 flex items-end justify-between gap-2">
+          {/* Pinned Bottom Action Bar: Always visible at bottom on mobile, tablet, and desktop */}
+          <div className="fixed inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom,0px))] z-30 border-t border-black/[0.1] bg-white/95 px-4 py-2.5 shadow-[0_-8px_24px_rgba(0,0,0,0.06)] backdrop-blur-md md:bottom-0 md:px-6 md:pt-3.5 md:pb-[max(0.875rem,env(safe-area-inset-bottom,0px))] lg:static lg:inset-x-auto lg:bottom-auto lg:z-auto lg:shrink-0 lg:border-black/[0.08] lg:bg-white lg:px-6 lg:pt-5 lg:pb-5 lg:shadow-none lg:backdrop-blur-none">
+            <div className="mb-3.5 hidden items-end justify-between gap-2 lg:flex">
               <div>
                 <p className="text-[13px] font-medium text-[#111111]">校内闲置互助</p>
                 <p className="text-[11px] text-[#8f8f8c]">线下面交验货 · 严禁私下换汇</p>
@@ -793,17 +977,90 @@ export const MarketView: React.FC<MarketViewProps> = ({
                 {activeCount} 件在售
               </span>
             </div>
-            <button
-              type="button"
-              onClick={onOpenPostModal}
-              className="group flex h-12 w-full items-center justify-center gap-2.5 bg-[#111111] text-[13px] font-medium text-white transition hover:bg-[#262626] active:scale-[0.99]"
-            >
-              <span>发布我的闲置 / 求购</span>
-              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-            </button>
+            <div className="mx-auto flex max-w-[1440px] items-center gap-3 lg:block">
+              <div className="shrink-0 lg:hidden">
+                <p className="font-mono-num text-[14px] font-semibold leading-tight text-[#111111]">
+                  {activeCount} 件在售
+                </p>
+                <p className="text-[10.5px] text-[#8f8f8c]">校内面交</p>
+              </div>
+              <button
+                type="button"
+                onClick={onOpenPostModal}
+                className="group flex h-11 flex-1 items-center justify-center gap-2 bg-[#111111] px-4 text-[13px] font-medium text-white transition hover:bg-[#262626] active:scale-[0.99] lg:h-12 lg:w-full lg:gap-2.5"
+              >
+                <span>发布我的闲置 / 求购</span>
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+              </button>
+            </div>
           </div>
         </aside>
       </div>
+
+      {/* Fullscreen Image Lightbox */}
+      <AnimatePresence>
+        {lightboxIndex !== null && selectedItem && selectedItem.images[lightboxIndex] && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLightboxIndex(null)}
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 p-4 backdrop-blur-xs"
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxIndex(null)}
+              aria-label="关闭大图预览"
+              className="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            {selectedItem.images.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setLightboxIndex(
+                      (lightboxIndex - 1 + selectedItem.images.length) %
+                        selectedItem.images.length,
+                    );
+                  }}
+                  aria-label="上一张"
+                  className="absolute left-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 sm:left-6"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setLightboxIndex((lightboxIndex + 1) % selectedItem.images.length);
+                  }}
+                  aria-label="下一张"
+                  className="absolute right-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 sm:right-6"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+              </>
+            )}
+
+            <img
+              src={selectedItem.images[lightboxIndex]}
+              alt={`${selectedItem.title} 大图 ${lightboxIndex + 1}`}
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[85dvh] max-w-[92vw] rounded-lg object-contain shadow-2xl"
+            />
+
+            {selectedItem.images.length > 1 && (
+              <span className="font-mono-num absolute bottom-5 rounded-full bg-white/15 px-3 py-1 text-xs text-white">
+                {lightboxIndex + 1} / {selectedItem.images.length}
+              </span>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

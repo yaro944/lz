@@ -16,7 +16,9 @@ export function buildWechatCopyText(item: MarketListing): string {
   const typeTag = item.type === 'buy' ? '校内求购' : item.graduationRush ? '毕业急出' : '闲置出售';
   const priceText =
     item.price === 0
-      ? '免费赠送'
+      ? item.type === 'buy'
+        ? '预算面议'
+        : '免费赠送'
       : `${item.currency === 'RUB' ? '₽' : '¥'}${item.price}${item.negotiable ? '（可小刀）' : ''}`;
   const url = buildItemShareUrl(item.id);
   return [
@@ -162,7 +164,11 @@ export async function generateSharePosterDataUrl(item: MarketListing): Promise<s
   ctx.fillText(typeText, 72, 527);
 
   const priceLabel =
-    item.price === 0 ? '免费送' : `${item.currency === 'RUB' ? '₽' : '¥'}${item.price}`;
+    item.price === 0
+      ? item.type === 'buy'
+        ? '预算面议'
+        : '免费送'
+      : `${item.currency === 'RUB' ? '₽' : '¥'}${item.price}`;
   ctx.fillStyle = '#111111';
   ctx.font = '700 40px ui-monospace, SFMono-Regular, system-ui, sans-serif';
   ctx.fillText(priceLabel, 182, 534);

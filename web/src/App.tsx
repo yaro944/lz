@@ -7,7 +7,7 @@ import { MarketView } from './components/MarketView';
 import { PostListingModal } from './components/PostListingModal';
 import { ActiveRoute, TopNav } from './components/TopNav';
 import { GuideCategoryId } from './data/guideData';
-import { fetchListings } from './services/marketStore';
+import { fetchListings, isInviteUnlocked } from './services/marketStore';
 import type { MarketListing } from './types/market';
 import { assetUrl } from './utils/assetUrl';
 
@@ -82,6 +82,7 @@ export const App: React.FC = () => {
 
   const [listings, setListings] = useState<MarketListing[]>([]);
   const [loadingMarket, setLoadingMarket] = useState<boolean>(true);
+  const [inviteUnlocked, setInviteUnlocked] = useState<boolean>(() => isInviteUnlocked());
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
   const [postOpen, setPostOpen] = useState<boolean>(false);
 
@@ -268,6 +269,8 @@ export const App: React.FC = () => {
           listings={listings}
           loading={loadingMarket}
           selectedItemId={selectedItemId}
+          inviteUnlocked={inviteUnlocked}
+          onInviteUnlocked={() => setInviteUnlocked(true)}
           onSelectItemId={handleSelectMarketItemId}
           onOpenPostModal={() => setPostOpen(true)}
           onRefresh={loadListings}
@@ -284,6 +287,8 @@ export const App: React.FC = () => {
 
       <PostListingModal
         open={postOpen}
+        inviteUnlocked={inviteUnlocked}
+        onInviteUnlocked={() => setInviteUnlocked(true)}
         onClose={() => setPostOpen(false)}
         onPublished={(newItem) => {
           setListings((prev) => [newItem, ...prev.filter((x) => x.id !== newItem.id)]);
